@@ -1,0 +1,497 @@
+{
+  "classroom.png": {
+    "origin": "User-supplied Zaro reference screenshot 2",
+    "crop": {
+      "x": 126,
+      "y": 432,
+      "width": 841,
+      "height": 782
+    }
+  },
+  "student.png": {
+    "origin": "User-supplied Zaro reference screenshot 2",
+    "crop": {
+      "x": 992,
+      "y": 432,
+      "width": 841,
+      "height": 782
+    }
+  },
+  "knowledge-field.png": {
+    "origin": "User-supplied Zaro reference screenshot 2",
+    "crop": {
+      "x": 1857,
+      "y": 432,
+      "width": 841,
+      "height": 782
+    }
+  },
+  "demo-field.png": {
+    "origin": "User-supplied Zaro reference screenshot 4",
+    "crop": {
+      "x": 164,
+      "y": 185,
+      "width": 2480,
+      "height": 1178
+    }
+  },
+  "governance.png": {
+    "origin": "User-supplied Zaro reference screenshot 5",
+    "crop": {
+      "x": 1400,
+      "y": 356,
+      "width": 1150,
+      "height": 1150
+    }
+  },
+  "InterVariable.woff2": {
+    "origin": "https://github.com/rsms/inter/blob/master/docs/font-files/InterVariable.woff2",
+    "license": "SIL Open Font License, see FONT-LICENSE.txt"
+  },
+  "skatebored-logo.svg": {
+    "origin": "User-supplied /Users/abadie/Downloads/38256454-1b01-4668-9ccf-e352d252b157.jpeg",
+    "method": "Vector contours preserve the supplied skateboard and serif letterforms",
+    "color": "#211915 on transparent background",
+    "adaptation": "Eye-shaped o redrawn as an almond contour, curved upper lid, nested iris/pupil, and small internal branches. No detached upper or lower curves; user-requested reference adaptation.",
+    "refinement": "Original tired, half-closed eye traced on the same1-unit grid as the supplied lettering; visible bounds x556\u2013615,y99\u2013154. Source .work/artiststeal/tired-eye-source.svg; traced .work/artiststeal/tired-eye-traced.svg."
+  },
+  "mark.svg": {
+    "origin": "Skateboard portion of the same user-supplied logo",
+    "color": "#211915 on #fafaf8"
+  },
+  "learning-loop.svg": {
+    "origin": "Original authored SVG, Skatebored",
+    "intent": "Resources are evaluated for engagement, learning potential, and time efficiency. One strong explanation is selected.",
+    "source": ".work/artiststeal/build-question-graphics.py"
+  },
+  "learning-gaps.svg": {
+    "origin": "Original authored SVG, Skatebored",
+    "intent": "A winding search through many resources contrasts with a direct route through three selected explanations.",
+    "source": ".work/artiststeal/build-question-graphics.py"
+  },
+  "learning-method.svg": {
+    "origin": "Original authored SVG, Skatebored",
+    "intent": "Educational resources are scored on engagement, learning potential, and time efficiency, then assembled into a coherent course.",
+    "source": ".work/artiststeal/build-question-graphics.py"
+  },
+  "learning-course.svg": {
+    "origin": "Original authored SVG, Skatebored",
+    "intent": "Selected explanations connect foundations, core ideas, examples, and practice toward a learning goal.",
+    "source": ".work/artiststeal/build-question-graphics.py"
+  },
+  "hero-ranked-poster.png": {
+    "origin": "Browser capture of the original Skatebored video-ranking scene, hero-animation.js",
+    "intent": "Completed static resource ranking after cursor review. Check/X verdicts appear only in the transient Skatebored brain pill during animation, never on video thumbnails. No-JavaScript/reduced-motion fallback."
+  },
+  "hero-clips/geometry.mp4": {
+    "origin": "https://www.pexels.com/video/student-writing-on-the-blackboard-6219844/",
+    "author": "Monstera Production",
+    "license": "https://www.pexels.com/license/",
+    "use": "Muted representative resource footage; illustrative placement is not an assessment of this video or person"
+  },
+  "hero-clips/geometry.jpg": {
+    "origin": "https://www.pexels.com/video/student-writing-on-the-blackboard-6219844/",
+    "method": "Browser capture of video frame, cropped to portrait for reduced-motion poster",
+    "license": "https://www.pexels.com/license/"
+  },
+  "hero-clips/blackboard.mp4": {
+    "origin": "https://www.pexels.com/video/person-writing-on-the-blackboard-7252932/",
+    "author": "Ivan S",
+    "license": "https://www.pexels.com/license/",
+    "use": "Muted representative resource footage; illustrative placement is not an assessment of this video or person"
+  },
+  "hero-clips/blackboard.jpg": {
+    "origin": "https://www.pexels.com/video/person-writing-on-the-blackboard-7252932/",
+    "method": "Browser capture of video frame, cropped to portrait for reduced-motion poster",
+    "license": "https://www.pexels.com/license/"
+  },
+  "hero-clips/online-lesson.mp4": {
+    "origin": "https://www.pexels.com/video/a-teacher-discussing-her-online-lesson-5200350/",
+    "author": "Pexels contributor, credited on source page",
+    "license": "https://www.pexels.com/license/",
+    "use": "Muted representative resource footage; illustrative placement is not an assessment of this video or person"
+  },
+  "hero-clips/online-lesson.jpg": {
+    "origin": "https://www.pexels.com/video/a-teacher-discussing-her-online-lesson-5200350/",
+    "method": "Browser capture of video frame, cropped to portrait for reduced-motion poster",
+    "license": "https://www.pexels.com/license/"
+  },
+  "hero-clips/science.mp4": {
+    "origin": "https://www.pexels.com/video/a-scientist-observing-a-specimen-under-the-microscope-8325995/",
+    "author": "Kindel Media",
+    "license": "https://www.pexels.com/license/",
+    "use": "Muted representative resource footage; illustrative placement is not an assessment of this video or person"
+  },
+  "hero-clips/science.jpg": {
+    "origin": "https://www.pexels.com/video/a-scientist-observing-a-specimen-under-the-microscope-8325995/",
+    "method": "Browser capture of video frame, cropped to portrait for reduced-motion poster",
+    "license": "https://www.pexels.com/license/"
+  },
+  "hero-clips/presentation.mp4": {
+    "origin": "https://www.pexels.com/video/vertical-video-of-a-woman-wearing-coat-and-holding-a-paper-teaching-in-class-5897645/",
+    "author": "Katerina Holmes",
+    "license": "https://www.pexels.com/license/",
+    "use": "Muted representative resource footage; illustrative placement is not an assessment of this video or person"
+  },
+  "hero-clips/presentation.jpg": {
+    "origin": "https://www.pexels.com/video/vertical-video-of-a-woman-wearing-coat-and-holding-a-paper-teaching-in-class-5897645/",
+    "method": "Browser capture of video frame, cropped to portrait for reduced-motion poster",
+    "license": "https://www.pexels.com/license/"
+  },
+  "LibreBaskerville.ttf": {
+    "origin": "https://github.com/google/fonts/blob/main/ofl/librebaskerville/LibreBaskerville%5Bwght%5D.ttf",
+    "license": "SIL Open Font License; see LibreBaskerville-LICENSE.txt",
+    "intent": "Hero serif heading"
+  },
+  "KaushanScript-Regular.ttf": {
+    "origin": "https://github.com/google/fonts/blob/main/ofl/kaushanscript/KaushanScript-Regular.ttf",
+    "license": "SIL Open Font License; see KaushanScript-LICENSE.txt",
+    "intent": "Larger handwritten brush emphasis on fixing"
+  },
+  "Fraunces-Roman.ttf": {
+    "origin": "https://github.com/google/fonts/blob/main/ofl/fraunces/Fraunces%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf",
+    "license": "SIL Open Font License; see Fraunces-LICENSE.txt",
+    "intent": "Only fixing: rounded vintage serif, weight650 SOFT80 WONK1"
+  },
+  "math-clips/linear-equations.webm": {
+    "origin": "Original authored math/chemistry animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Original animated 16:9 dark-board or whiteboard lesson preview",
+    "intent": "Representative resource preview; illustrative ranking, no Khan Academy or other creator material"
+  },
+  "math-clips/linear-equations.jpg": {
+    "origin": "Original authored math/chemistry animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Native Canvas drawing recorded as a 320x180 WebM; final-frame JPEG poster",
+    "intent": "Representative resource preview; illustrative ranking, no Khan Academy or other creator material"
+  },
+  "math-clips/pythagoras.webm": {
+    "origin": "Original authored math/chemistry animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Original animated 16:9 dark-board or whiteboard lesson preview",
+    "intent": "Representative resource preview; illustrative ranking, no Khan Academy or other creator material"
+  },
+  "math-clips/pythagoras.jpg": {
+    "origin": "Original authored math/chemistry animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Native Canvas drawing recorded as a 320x180 WebM; final-frame JPEG poster",
+    "intent": "Representative resource preview; illustrative ranking, no Khan Academy or other creator material"
+  },
+  "math-clips/parabola.webm": {
+    "origin": "Original authored math/chemistry animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Original animated 16:9 dark-board or whiteboard lesson preview",
+    "intent": "Representative resource preview; illustrative ranking, no Khan Academy or other creator material"
+  },
+  "math-clips/parabola.jpg": {
+    "origin": "Original authored math/chemistry animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Native Canvas drawing recorded as a 320x180 WebM; final-frame JPEG poster",
+    "intent": "Representative resource preview; illustrative ranking, no Khan Academy or other creator material"
+  },
+  "math-clips/fractions.webm": {
+    "origin": "Original authored math/chemistry animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Original animated 16:9 dark-board or whiteboard lesson preview",
+    "intent": "Representative resource preview; illustrative ranking, no Khan Academy or other creator material"
+  },
+  "math-clips/fractions.jpg": {
+    "origin": "Original authored math/chemistry animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Native Canvas drawing recorded as a 320x180 WebM; final-frame JPEG poster",
+    "intent": "Representative resource preview; illustrative ranking, no Khan Academy or other creator material"
+  },
+  "math-clips/slope.webm": {
+    "origin": "Original authored math/chemistry animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Original animated 16:9 dark-board or whiteboard lesson preview",
+    "intent": "Representative resource preview; illustrative ranking, no Khan Academy or other creator material"
+  },
+  "math-clips/slope.jpg": {
+    "origin": "Original authored math/chemistry animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Native Canvas drawing recorded as a 320x180 WebM; final-frame JPEG poster",
+    "intent": "Representative resource preview; illustrative ranking, no Khan Academy or other creator material"
+  },
+  "math-clips/vectors.webm": {
+    "origin": "Original authored math/chemistry animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Original animated 16:9 dark-board or whiteboard lesson preview",
+    "intent": "Representative resource preview; illustrative ranking, no Khan Academy or other creator material"
+  },
+  "math-clips/vectors.jpg": {
+    "origin": "Original authored math/chemistry animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Native Canvas drawing recorded as a 320x180 WebM; final-frame JPEG poster",
+    "intent": "Representative resource preview; illustrative ranking, no Khan Academy or other creator material"
+  },
+  "math-clips/organic-chemistry.webm": {
+    "origin": "Original authored math/chemistry animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Original animated 16:9 dark-board or whiteboard lesson preview",
+    "intent": "Representative resource preview; illustrative ranking, no Khan Academy or other creator material"
+  },
+  "math-clips/organic-chemistry.jpg": {
+    "origin": "Original authored math/chemistry animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Native Canvas drawing recorded as a 320x180 WebM; final-frame JPEG poster",
+    "intent": "Representative resource preview; illustrative ranking, no Khan Academy or other creator material"
+  },
+  "math-clips/benzene.webm": {
+    "origin": "Original authored math/chemistry animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Original animated 16:9 dark-board or whiteboard lesson preview",
+    "intent": "Representative resource preview; illustrative ranking, no Khan Academy or other creator material"
+  },
+  "math-clips/benzene.jpg": {
+    "origin": "Original authored math/chemistry animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Native Canvas drawing recorded as a 320x180 WebM; final-frame JPEG poster",
+    "intent": "Representative resource preview; illustrative ranking, no Khan Academy or other creator material"
+  },
+  "math-clips/whiteboard-algebra.webm": {
+    "origin": "Original authored math/chemistry animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Original animated 16:9 dark-board or whiteboard lesson preview",
+    "intent": "Representative resource preview; illustrative ranking, no Khan Academy or other creator material"
+  },
+  "math-clips/whiteboard-algebra.jpg": {
+    "origin": "Original authored math/chemistry animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Native Canvas drawing recorded as a 320x180 WebM; final-frame JPEG poster",
+    "intent": "Representative resource preview; illustrative ranking, no Khan Academy or other creator material"
+  },
+  "math-clips/teacher-board.webm": {
+    "origin": "https://www.pexels.com/video/vertical-video-of-a-woman-wearing-coat-and-holding-a-paper-teaching-in-class-5897645/",
+    "author": "Katerina Holmes",
+    "license": "https://www.pexels.com/license/",
+    "method": "Four-second 16:9 re-encode of licensed teacher footage",
+    "intent": "Representative teaching preview; not a measured evaluation or endorsement"
+  },
+  "math-clips/teacher-board.jpg": {
+    "origin": "https://www.pexels.com/video/vertical-video-of-a-woman-wearing-coat-and-holding-a-paper-teaching-in-class-5897645/",
+    "author": "Katerina Holmes",
+    "license": "https://www.pexels.com/license/",
+    "method": "Reframed 320x180 teacher footage; final-frame JPEG poster",
+    "intent": "Representative teaching preview; not a measured evaluation or endorsement"
+  },
+  "math-clips/classic-lecture.webm": {
+    "origin": "https://www.pexels.com/video/vertical-video-of-a-woman-wearing-coat-and-holding-a-paper-teaching-in-class-5897645/",
+    "author": "Katerina Holmes",
+    "license": "https://www.pexels.com/license/",
+    "method": "Four-second 16:9 re-encode of licensed teacher footage",
+    "intent": "Vintage-styled lecture treatment, not archival footage"
+  },
+  "math-clips/classic-lecture.jpg": {
+    "origin": "https://www.pexels.com/video/vertical-video-of-a-woman-wearing-coat-and-holding-a-paper-teaching-in-class-5897645/",
+    "author": "Katerina Holmes",
+    "license": "https://www.pexels.com/license/",
+    "method": "Reframed 320x180 teacher footage; final-frame JPEG poster",
+    "intent": "Vintage-styled lecture treatment, not archival footage"
+  },
+  "math-clips/online-lesson.webm": {
+    "origin": "https://www.pexels.com/video/a-teacher-discussing-her-online-lesson-5200350/",
+    "author": "Pexels contributor, credited on source page",
+    "license": "https://www.pexels.com/license/",
+    "method": "Four-second 16:9 re-encode of licensed teacher footage",
+    "intent": "Representative teaching preview; not a measured evaluation or endorsement"
+  },
+  "math-clips/online-lesson.jpg": {
+    "origin": "https://www.pexels.com/video/a-teacher-discussing-her-online-lesson-5200350/",
+    "author": "Pexels contributor, credited on source page",
+    "license": "https://www.pexels.com/license/",
+    "method": "Reframed 320x180 teacher footage; final-frame JPEG poster",
+    "intent": "Representative teaching preview; not a measured evaluation or endorsement"
+  },
+  "math-clips/blackboard-writing.webm": {
+    "origin": "https://www.pexels.com/video/person-writing-on-the-blackboard-7252932/",
+    "author": "Ivan S",
+    "license": "https://www.pexels.com/license/",
+    "method": "Four-second 16:9 re-encode of licensed teacher footage",
+    "intent": "Representative teaching preview; not a measured evaluation or endorsement"
+  },
+  "math-clips/blackboard-writing.jpg": {
+    "origin": "https://www.pexels.com/video/person-writing-on-the-blackboard-7252932/",
+    "author": "Ivan S",
+    "license": "https://www.pexels.com/license/",
+    "method": "Reframed 320x180 teacher footage; final-frame JPEG poster",
+    "intent": "Representative teaching preview; not a measured evaluation or endorsement"
+  },
+  "Fraunces-Italic.ttf": {
+    "origin": "https://github.com/google/fonts/blob/main/ofl/fraunces/Fraunces-Italic%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf",
+    "license": "SIL Open Font License; see Fraunces-LICENSE.txt",
+    "intent": "Only fixing: rounded vintage italic serif, weight550 SOFT80 WONK1"
+  },
+  "math-clips/derivative.webm": {
+    "origin": "Original authored math/science animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Four-second320x180 native Canvas recording",
+    "intent": "Unique illustrative learning preview; no third-party teaching content"
+  },
+  "math-clips/derivative.jpg": {
+    "origin": "Original authored math/science animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Final-frame browser capture of original lesson animation",
+    "intent": "Unique illustrative learning preview; no third-party teaching content"
+  },
+  "math-clips/integral.webm": {
+    "origin": "Original authored math/science animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Four-second320x180 native Canvas recording",
+    "intent": "Unique illustrative learning preview; no third-party teaching content"
+  },
+  "math-clips/integral.jpg": {
+    "origin": "Original authored math/science animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Final-frame browser capture of original lesson animation",
+    "intent": "Unique illustrative learning preview; no third-party teaching content"
+  },
+  "math-clips/trigonometry.webm": {
+    "origin": "Original authored math/science animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Four-second320x180 native Canvas recording",
+    "intent": "Unique illustrative learning preview; no third-party teaching content"
+  },
+  "math-clips/trigonometry.jpg": {
+    "origin": "Original authored math/science animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Final-frame browser capture of original lesson animation",
+    "intent": "Unique illustrative learning preview; no third-party teaching content"
+  },
+  "math-clips/probability.webm": {
+    "origin": "Original authored math/science animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Four-second320x180 native Canvas recording",
+    "intent": "Unique illustrative learning preview; no third-party teaching content"
+  },
+  "math-clips/probability.jpg": {
+    "origin": "Original authored math/science animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Final-frame browser capture of original lesson animation",
+    "intent": "Unique illustrative learning preview; no third-party teaching content"
+  },
+  "math-clips/logarithms.webm": {
+    "origin": "Original authored math/science animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Four-second320x180 native Canvas recording",
+    "intent": "Unique illustrative learning preview; no third-party teaching content"
+  },
+  "math-clips/logarithms.jpg": {
+    "origin": "Original authored math/science animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Final-frame browser capture of original lesson animation",
+    "intent": "Unique illustrative learning preview; no third-party teaching content"
+  },
+  "math-clips/circuits.webm": {
+    "origin": "Original authored math/science animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Four-second320x180 native Canvas recording",
+    "intent": "Unique illustrative learning preview; no third-party teaching content"
+  },
+  "math-clips/circuits.jpg": {
+    "origin": "Original authored math/science animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Final-frame browser capture of original lesson animation",
+    "intent": "Unique illustrative learning preview; no third-party teaching content"
+  },
+  "math-clips/newton.webm": {
+    "origin": "Original authored math/science animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Four-second320x180 native Canvas recording",
+    "intent": "Unique illustrative learning preview; no third-party teaching content"
+  },
+  "math-clips/newton.jpg": {
+    "origin": "Original authored math/science animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Final-frame browser capture of original lesson animation",
+    "intent": "Unique illustrative learning preview; no third-party teaching content"
+  },
+  "math-clips/cell.webm": {
+    "origin": "Original authored math/science animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Four-second320x180 native Canvas recording",
+    "intent": "Unique illustrative learning preview; no third-party teaching content"
+  },
+  "math-clips/cell.jpg": {
+    "origin": "Original authored math/science animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Final-frame browser capture of original lesson animation",
+    "intent": "Unique illustrative learning preview; no third-party teaching content"
+  },
+  "math-clips/periodic-table.webm": {
+    "origin": "Original authored math/science animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Four-second320x180 native Canvas recording",
+    "intent": "Unique illustrative learning preview; no third-party teaching content"
+  },
+  "math-clips/periodic-table.jpg": {
+    "origin": "Original authored math/science animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Final-frame browser capture of original lesson animation",
+    "intent": "Unique illustrative learning preview; no third-party teaching content"
+  },
+  "math-clips/limits.webm": {
+    "origin": "Original authored math/science animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Four-second320x180 native Canvas recording",
+    "intent": "Unique illustrative learning preview; no third-party teaching content"
+  },
+  "math-clips/limits.jpg": {
+    "origin": "Original authored math/science animation, Skatebored",
+    "source": ".work/artiststeal/teaching-video-generator.html",
+    "method": "Final-frame browser capture of original lesson animation",
+    "intent": "Unique illustrative learning preview; no third-party teaching content"
+  },
+  "math-clips/geometry-teacher.webm": {
+    "origin": "https://www.pexels.com/video/student-writing-on-the-blackboard-6219844/",
+    "author": "Monstera Production",
+    "license": "https://www.pexels.com/license/",
+    "use": "Muted representative resource footage; illustrative placement is not an assessment of this video or person",
+    "method": "Four-second320x180 re-encode of licensed footage"
+  },
+  "math-clips/geometry-teacher.jpg": {
+    "origin": "https://www.pexels.com/video/student-writing-on-the-blackboard-6219844/",
+    "author": "Monstera Production",
+    "license": "https://www.pexels.com/license/",
+    "use": "Muted representative resource footage; illustrative placement is not an assessment of this video or person",
+    "method": "Browser frame capture of landscape re-encode"
+  },
+  "math-clips/lab-demonstration.webm": {
+    "origin": "https://www.pexels.com/video/a-scientist-observing-a-specimen-under-the-microscope-8325995/",
+    "author": "Kindel Media",
+    "license": "https://www.pexels.com/license/",
+    "use": "Muted representative resource footage; illustrative placement is not an assessment of this video or person",
+    "method": "Four-second320x180 re-encode of licensed footage"
+  },
+  "math-clips/lab-demonstration.jpg": {
+    "origin": "https://www.pexels.com/video/a-scientist-observing-a-specimen-under-the-microscope-8325995/",
+    "author": "Kindel Media",
+    "license": "https://www.pexels.com/license/",
+    "use": "Muted representative resource footage; illustrative placement is not an assessment of this video or person",
+    "method": "Browser frame capture of landscape re-encode"
+  },
+  "lesson-embeds": {
+    "method": "Privacy-enhanced YouTube player mounts on entering the watch step and cues fractional start/end times; native Play is user-triggered. No media downloaded or rehosted.",
+    "clips": [
+      {
+        "id": "hJP5GqnTrNo",
+        "creator": "Sal Khan / TED",
+        "title": "How AI Could Save (Not Destroy) Education",
+        "source": "https://www.youtube.com/watch?v=hJP5GqnTrNo",
+        "start": 72.4,
+        "end": 99.5,
+        "verification": "Actual YouTube captions and playback: complete sigma definition through the achievement-gap explanation; stops before the next sentence. Official TED transcript supports the content."
+      },
+      {
+        "id": "hJkKADcQWj0",
+        "creator": "Sal Khan / Khan Academy",
+        "title": "Introduction to vector components",
+        "source": "https://www.youtube.com/watch?v=hJkKADcQWj0",
+        "start": 78.8,
+        "end": 94.8,
+        "verification": "Actual YouTube captions and playback: complete thought reconstructing a vector from horizontal and vertical changes, stopping before the notation explanation."
+      }
+    ],
+    "intent": "Short supporting excerpts followed by original worked examples and practice; no creator partnership or evaluated resource score implied"
+  }
+}

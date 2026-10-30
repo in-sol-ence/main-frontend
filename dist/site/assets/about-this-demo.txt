@@ -1,0 +1,26 @@
+SKATEBORED — ABOUT THIS DEMONSTRATION
+
+This website is a concept demonstration. Learning paths are chosen through deterministic rules. No live resource-scoring or retrieval service runs here. Answers are held only in the page's memory and are discarded when you reload. No account is required.
+
+The learning content is presented through original text and diagrams. Lesson timings and video clips are not represented as working capabilities. The intended product would evaluate resources for engagement, learning potential, and time efficiency, then assemble strong explanations into courses. Learning outcomes remain to be measured.
+
+The curriculum section illustrates how selected resources could be ordered by prerequisites. A compact three-dimensional mind map beside the curriculum explanation represents connections across subjects. Its 35-topic starting graph contains related mathematics topics around Algebra 1, Algebra 2, geometry, calculus, and statistics. The0–100 proficiency values are authored example content, not an assessment of the visitor. Color, node size, a side gradient bar and a selected-topic score represent those values. A newly added demo topic starts at45; successful follow-up practice raises its example score to65, with no increase on repeated identical practice. Those values demonstrate the interface rather than a validated scoring method. Correct demo checks add the related topic and links, both inline and in the compact map; additions accumulate only in page memory for this visit and reset on reload. Repeating a topic does not duplicate it. No live knowledge model is running or storing a learner profile. The proposed model would use questions and practice to inform the next lesson or review.
+
+Bloom lesson source: Benjamin S. Bloom, “The 2 Sigma Problem: The Search for Methods of Group Instruction as Effective as One-to-One Tutoring,” Educational Researcher 13(6), 4–16 (1984). https://doi.org/10.3102/0013189X013006004
+
+Bloom's historical result compares achievement under specific instructional conditions. It is not evidence of Skatebored's effectiveness or a claim that students learn twice as fast.
+
+The hero uses 24 distinct miniature16:9 previews on an original animated resource-ranking graph. Nineteen clips are original math/science lesson animations in dark-board and whiteboard styles; five use different licensed Pexels classroom/lab scenes, including a vintage-styled lecture treatment rather than actual archival footage. Footage is representative imagery, not customer or creator endorsements. Chart positions, ranks, and selected resources are illustrative; they are not measured quality judgments about the footage or people. Clip source URLs and the Pexels license are listed in provenance.json. The ChatGPT scene illustrates a request for popular videos, not a claim about how ChatGPT always ranks resources. The website's composition and extracted photographic / illustration regions come from the five Zaro screenshots supplied as the visual reference. These images are not photographs of Skatebored customers or evidence of partnerships, institutional support, or completed product features. Replace or license source imagery before a public commercial launch.
+
+Typography: Inter by Rasmus Andersson; Libre Baskerville and Fraunces by their respective Project Authors. All use the SIL Open Font License. See FONT-LICENSE.txt, LibreBaskerville-LICENSE.txt, and Fraunces-LICENSE.txt.
+
+Learning-styles research: Harold Pashler, Mark McDaniel, Doug Rohrer, and Robert Bjork, Learning Styles: Concepts and Evidence, Psychological Science in the Public Interest 9(3), 105–119. https://doi.org/10.1111/j.1539-6053.2009.01038.x. The review found inadequate evidence for applying learning-style assessments in general education; this does not imply that visual, auditory, or hands-on explanations cannot be useful.
+
+No team email address, pricing, verified traction, funding ask, or affiliation has been supplied. This site does not collect contact details or send messages.
+
+A decorative cursor types a search, collects the previews into a folder, then extracts them individually. Engagement, learning potential, and time efficiency are shown one at a time before each resource is placed in the graph. Review bars, positions, and rankings are illustrative rather than measured assessments of these videos.
+
+Worked explanations advance only on user clicks. Bloom’s numerical comparisons are hypothetical examples, distinct from the historical research. Vector lessons and follow-up practice match the selected components, addition, magnitude, or displacement route. Completion adds one unboxed topic to the map with a bounded3.6-second motion sequence, or an immediate result under reduced motion.
+
+
+The prepared lessons include short, sentence-aligned YouTube excerpts: Sal Khan/TED, How AI Could Save (Not Destroy) Education (1:12.4–1:39.5), and Khan Academy, Introduction to vector components (1:18.8–1:34.8). These are credited external embeds, followed by original explanations, diagrams, and practice. No partnership is implied. Playback is user-started and requires YouTube access; a written takeaway and full source link are provided.

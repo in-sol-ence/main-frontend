@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import {existsSync,readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {HERO_TIMELINE as t,RESOURCE_VIDEOS,rankResources,projectResource,createHeroMarkup,VIDEO_SIZE,CURSOR_STEPS,SEARCH_QUERY,FOLDER_POINT,REVIEW_POINT} from '../../dist/site/hero-animation.js';
+assert.equal(SEARCH_QUERY,'Vector calculus','The opening uses the requested focused topic.');
+assert.ok(t.submit<t.results&&t.results+24*28+1000<t.collect,'The search precedes results, which stay visible before collection.');
+assert.ok(t.collect+23*t.collectionStagger+t.collectionDuration+500<t.review,'All videos are stored before sorting begins.');
+assert.ok(t.rating>=1500&&t.inspect===3*t.rating,'Each criterion has at least1.5 seconds to read, one at a time.');
+assert.notDeepEqual(FOLDER_POINT,REVIEW_POINT,'The cursor brings a resource out of the folder for inspection.');
+assert.equal(VIDEO_SIZE.width/VIDEO_SIZE.height,16/9,'Math preview frames are landscape16:9.');
+assert.equal(RESOURCE_VIDEOS.length,24,'The flat field contains 24 video previews.');
+assert.equal(new Set(RESOURCE_VIDEOS.map(r=>r.clip)).size,24,'Every preview uses a different clip.');
+assert.equal(new Set(RESOURCE_VIDEOS.map(r=>createHash('sha256').update(readFileSync(new URL(`../../dist/site/assets/math-clips/${r.clip}.webm`,import.meta.url))).digest('hex'))).size,24,'The video files contain distinct recordings.');
+assert.equal(new Set(CURSOR_STEPS.map(s=>s.id)).size,24,'The cursor reviews each resource exactly once.');
+for(const [index,step] of CURSOR_STEPS.entries()){
+  assert.ok(step.start<step.pickupStart&&step.pickupStart<step.inspectStart&&step.inspectStart<step.dragStart&&step.dragStart<step.dropEnd,'Each card is extracted, reviewed, and then placed.');
+  if(index)assert.ok(CURSOR_STEPS[index-1].dropEnd<=step.start,'Only one card is moved at a time.');
+}
+assert.equal(CURSOR_STEPS.filter(step=>step.worthWatching).length,4,'Exactly four resources receive approval.');
+for(const step of CURSOR_STEPS)assert.equal(step.dragStart,step.verdictTime,'The verdict appears as placement begins, without another pause.');
+assert.ok(createHeroMarkup().includes('Skatebored brain')&&createHeroMarkup().includes('Study resources'),'The requested labels are used.');
+assert.ok(!createHeroMarkup().includes('approval-moment'),'No separate approval step remains.');
+assert.ok(CURSOR_STEPS.at(-1).dropEnd+t.finalHold===t.duration,'All placements finish before the final hold.');
+assert.ok(createHeroMarkup().includes('sorting-agent')&&createHeroMarkup().includes('Learning potential'),'The cursor status bubble names the evaluation criteria.');
+assert.ok(!createHeroMarkup().includes('ranking-course'),'No lines connect the video cards.');
+const original=RESOURCE_VIDEOS.map(item=>item.id),ranked=rankResources(RESOURCE_VIDEOS);
+assert.deepEqual(RESOURCE_VIDEOS.map(item=>item.id),original,'Ranking does not mutate its input.');
+assert.notEqual(ranked[0].popularity,1,'The most popular result need not rank first for learning.');
+for(const item of RESOURCE_VIDEOS){const p=projectResource(item);assert.ok(p.x>90&&p.x<560&&p.y>50&&p.y<450,'Clips stay inside the graph.');for(const ext of ['webm','jpg'])assert.ok(existsSync(new URL(`../../dist/site/assets/math-clips/${item.clip}.${ext}`,import.meta.url)),'Every clip and poster is bundled.');}
+assert.equal((createHeroMarkup().match(/<video /g)||[]).length,24);
+assert.equal((createHeroMarkup().match(/data-criterion=/g)||[]).length,3,'Three distinct rating states share one status bubble.');
+assert.ok(createHeroMarkup().includes('hero-search')&&createHeroMarkup().includes('resource-folder'),'Search and collection are visible parts of the story.');
+const selectedIds=[...createHeroMarkup().matchAll(/class="mini-resource selected-resource" data-resource="(\d+)"/g)].map(match=>Number(match[1]));
+assert.deepEqual(selectedIds.sort((a,b)=>a-b),ranked.slice(0,4).map(item=>item.id).sort((a,b)=>a-b),'Only the four highest-rated resources receive selection marks.');
+assert.equal((createHeroMarkup().match(/data-verdict="check"/g)||[]).length,1);
+assert.equal((createHeroMarkup().match(/data-verdict="x"/g)||[]).length,1);
+assert.ok(!createHeroMarkup().includes('resource-verdict'),'Verdicts belong to the brain panel, not video cards.');
+assert.ok(!createHeroMarkup().includes('<span>Skatebored</span>'));
+assert.ok(createHeroMarkup().includes('The ranking is illustrative.'));
+console.log('PASS: 24 local previews; 24 unique recordings; search → collect → extract → sequential ratings → place; geometry and posters.');

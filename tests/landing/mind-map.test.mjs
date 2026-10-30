@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import {BASE_TOPICS, BASE_LINKS, LESSON_TOPICS, createMindMapState, projectTopic, proficiencyStyle, additionProgress, MIND_MAP_ADDITION, zoomCamera} from '../../dist/site/mind-map.js';
+
+const state=createMindMapState();
+assert.equal(new Set(BASE_TOPICS.map(t=>t.id)).size,BASE_TOPICS.length);
+assert.equal(state.topics.length,35);
+const baseIds=new Set(BASE_TOPICS.map(t=>t.id));
+assert.ok(BASE_LINKS.every(link=>link.every(id=>baseIds.has(id))));
+assert.ok(Object.values(LESSON_TOPICS).every(topic=>topic.links.every(id=>baseIds.has(id))));
+for(const id of ['algebra-1','algebra-2','geometry','precalculus','calculus','statistics'])assert.ok(baseIds.has(id));
+for(const [from,to] of [['algebra-1','algebra-2'],['algebra-2','precalculus'],['precalculus','calculus']]){
+  assert.ok(BASE_LINKS.some(link=>link[0]===from&&link[1]===to),'The course progression is connected.');
+}
+assert.ok(BASE_TOPICS.every(topic=>Number.isFinite(topic.proficiency)&&topic.proficiency>=0&&topic.proficiency<=1));
+assert.deepEqual(new Set(BASE_TOPICS.map(t=>proficiencyStyle(t.proficiency).id)),new Set(['starting','building','strong']));
+assert.equal(proficiencyStyle(.39).id,'starting');
+assert.equal(proficiencyStyle(.4).id,'building');
+assert.equal(proficiencyStyle(.75).id,'strong');
+assert.ok(proficiencyStyle(.9).radius>proficiencyStyle(.5).radius);
+assert.ok(proficiencyStyle(.5).radius>proficiencyStyle(.1).radius);
+assert.equal(proficiencyStyle(-1).radius,4);
+assert.equal(proficiencyStyle(2).radius,12);
+assert.equal(proficiencyStyle(0).color,'#c5bfd1');
+assert.equal(proficiencyStyle(.5).color,'#76a2a6');
+assert.equal(proficiencyStyle(1).color,'#8060a6');
+assert.equal(proficiencyStyle(.45).score,45);
+assert.equal(additionProgress(500).link,0,'The node arrives before connections draw.');
+assert.equal(additionProgress(2000,0).link,1);
+assert.equal(additionProgress(2000,2).link,0,'Connections draw in sequence.');
+assert.equal(additionProgress(MIND_MAP_ADDITION.duration,2).link,1);
+const zoomed=zoomCamera({zoom:1,x:0,y:0},2,{x:400,y:150},650,380);
+assert.equal(zoomed.zoom,2);
+assert.equal(325+(400-325)*zoomed.zoom+zoomed.x,400,'Zoom preserves the pointer anchor.');
+assert.equal(zoomCamera(zoomed,100,{x:325,y:190},650,380).zoom,2.5);
+assert.equal(zoomCamera(zoomed,.001,{x:325,y:190},650,380).zoom,.65);
+assert.ok(Object.values(LESSON_TOPICS).every(topic=>proficiencyStyle(topic.proficiency).id==='building'),'A single successful check does not mark a topic Strong.');
+assert.equal(state.add('unknown'),null);
+assert.equal(state.topics.length,35,'Unknown lessons do not change the map.');
+assert.equal(state.add('bloom').isNew,true);
+assert.equal(state.topics.length,36);
+assert.equal(state.add('bloom').isNew,false);
+assert.equal(state.topics.length,36,'Repeated completion does not duplicate a topic.');
+assert.equal(state.links.length,BASE_LINKS.length+3);
+const practiced=state.add('bloom',{practiced:true});
+assert.equal(practiced.isNew,false);
+assert.equal(practiced.isStrengthened,true);
+assert.equal(practiced.previousProficiency,.45);
+assert.equal(practiced.topic.proficiency,.65);
+assert.equal(state.add('bloom',{practiced:true}).isStrengthened,false,'Repeated practice does not inflate the example score.');
+assert.equal(LESSON_TOPICS.bloom.proficiency,.45,'Practice does not mutate the shared fixture.');
+for(const key of ['components','addition','magnitude','extension'])assert.equal(state.add(key).isNew,true);
+assert.equal(state.topics.length,40,'The map accumulates topics across supported lessons.');
+assert.equal(createMindMapState().topics.length,35,'A new visit starts with the example map.');
+const front=projectTopic([100,20,180],0,0),back=projectTopic([100,20,-180],0,0);
+assert.ok(front.scale>back.scale,'Nearer topics appear larger.');
+assert.notEqual(projectTopic([100,20,180],.5,.2).x,front.x,'Orbit changes the perspective.');
+for(const topic of state.topics)for(const yaw of [-Math.PI,0,Math.PI]){
+  const point=projectTopic(topic.position,yaw,.7);
+  assert.ok(Object.values(point).every(Number.isFinite),'Every topic projects to finite coordinates.');
+}
+console.log('PASS: graph integrity, continuous proficiency, practice strengthening, staged additions, anchored zoom limits, deduplication and 3D projection.');

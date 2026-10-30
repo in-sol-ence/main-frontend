@@ -1,5 +1,40 @@
 # Skatebored frontend handover
 
+## Current deployment: reference-led landing site (2026-10-30)
+
+The current user-selected destination is `in-sol-ence/main-frontend`, connected to
+`https://main-frontend-topaz.vercel.app`. This supersedes the old location and
+hosting notes below for this imported landing site. The working clone for this
+change is `/Users/abadie/Documents/ChatGPT/skatebored/.work/main-frontend`.
+
+`dist/site/` contains the current complete static website. `vercel.json` selects
+that directory as Vercel's output, overriding the older default `dist/` output.
+The existing build still rebuilds only `dist/knowledge/`, copies the spatial
+study, and syncs its copy. It preserves `dist/site/`. Existing source, copy,
+static pages, and legacy demo remain intact and are no longer the production
+landing page. No inherited `.openai` hosting target is used or changed.
+
+The new site uses the supplied textured Skatebored logo, a cursor-led resource
+ranking animation with 24 distinct local 16:9 teaching previews, four readable
+question-tab diagrams, a compact zoomable math mind map with a 0–100 example
+proficiency scale, and manually advanced Bloom/vector lessons. The YouTube
+player appears immediately and stays paused until native Play. Exact excerpts:
+Bloom72.4–99.5s; vectors78.8–94.8s. The player becomes interactive once the
+excerpt is cued; navigation destroys it and rejects stale callbacks. All three
+recently requested text blocks are removed. Worked steps, hints, practice,
+animated topic arrival, and proficiency strengthening are included. Prepared
+scores are illustrative; no live scoring service or persistent learner profile
+is connected. Creator/license records ship in `dist/site/assets/`.
+
+Verification for this import: `npm ci` and `npm run build` passed; `npm test` passed27/27 tests. All91 imported site files were byte-verified against the reviewed local site after the build. Vercel deployment status is checked after pushing.
+
+Run `npm run build`, `npm test`, and `npm run test:landing`. The imported four
+checks live in `tests/landing/`. Preview the deployed output with
+`python3 -m http.server 4173 --directory dist/site`.
+Only desktop QA is authorized in this session (1412×841); do not resume mobile
+work. Native reduced-motion behavior and static fallbacks remain in place.
+
+
 Updated: 2026-09-22
 
 ## Location and branch
