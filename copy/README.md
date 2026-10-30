@@ -4,6 +4,7 @@ All wording a visitor reads in the demo lives here. Edit the text between the
 quotes, then run `npm run build` to publish it into `dist/`.
 
 - `landing.js`: the typed phrases on the first page and its two buttons.
+- `hero.js`: the hero search text and the supplied 18 YouTube videos and six written resources, including titles, descriptions, and original links.
 - `demo.js`: the 3D knowledge space: intro, Next, the four stages, closing line.
 - `journey.js`: the spatial path: the opening statement, the topic line, the
   RL rationale, and the goal/background that decide the route.

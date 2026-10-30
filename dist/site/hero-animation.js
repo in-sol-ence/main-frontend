@@ -1,26 +1,27 @@
+import { searchQuery, resources } from './copy/hero.js';
+
 export const HERO_TIMELINE={typing:700,submit:3200,results:3800,collect:6500,collectionStagger:45,collectionDuration:700,review:9500,approach:400,extract:650,rating:1600,inspect:4800,drag:700,finalHold:2400};
-export const SEARCH_QUERY='Vector calculus';
+export const SEARCH_QUERY=searchQuery;
 export const FOLDER_POINT={x:60,y:471},REVIEW_POINT={x:290,y:205};
 const easeOut='cubic-bezier(0.23, 1, 0.32, 1)',easeMove='cubic-bezier(0.77, 0, 0.175, 1)';
-const clips=['linear-equations','lab-demonstration','organic-chemistry','classic-lecture','parabola','online-lesson','benzene','blackboard-writing','fractions','whiteboard-algebra','pythagoras','vectors','slope','geometry-teacher','derivative','integral','trigonometry','probability','logarithms','circuits','newton','cell','periodic-table','limits'];
 export const VIDEO_SIZE={width:72,height:40.5};
 export function projectResource({engagement,learning,efficiency}){return{x:85+300*engagement+170*efficiency,y:395+85*engagement-120*efficiency-230*learning};}
 // Illustrative positions for varied teaching previews, not measured resource scores.
-export const RESOURCE_VIDEOS=[];
+export const RESOURCE_MEDIA=[];
 let layoutSeed=7;
 const nextLayoutValue=()=>{layoutSeed=(Math.imul(1664525,layoutSeed)+1013904223)>>>0;return .02+.96*layoutSeed/4294967296;};
-for(let n=0;RESOURCE_VIDEOS.length<24&&n<3000;n++){
+for(let n=0;RESOURCE_MEDIA.length<resources.length&&n<3000;n++){
   const item={engagement:nextLayoutValue(),learning:nextLayoutValue(),efficiency:nextLayoutValue()},p=projectResource(item);
-  if(RESOURCE_VIDEOS.some(other=>{const q=projectResource(other);return Math.abs(p.x-q.x)<78&&Math.abs(p.y-q.y)<48;}))continue;
-  const id=RESOURCE_VIDEOS.length;RESOURCE_VIDEOS.push({...item,id,clip:clips[id],popularity:(id*7)%24+1});
+  if(RESOURCE_MEDIA.some(other=>{const q=projectResource(other);return Math.abs(p.x-q.x)<78&&Math.abs(p.y-q.y)<48;}))continue;
+  const id=RESOURCE_MEDIA.length;RESOURCE_MEDIA.push({...item,...resources[id],id,popularity:(id*7)%24+1});
 }
 export function rankResources(resources){const value=r=>(r.engagement+r.learning+r.efficiency)/3;return[...resources].sort((a,b)=>value(b)-value(a)||a.id-b.id);}
-const ranked=rankResources(RESOURCE_VIDEOS),selected=new Set(ranked.slice(0,4).map(item=>item.id));
+const ranked=rankResources(RESOURCE_MEDIA),selected=new Set(ranked.slice(0,4).map(item=>item.id));
 const flatPoint=i=>({x:105+(i%6)*85,y:110+Math.floor(i/6)*84});
 // Every resource waits inside the folder until its own review begins.
 let nextReview=HERO_TIMELINE.review;
 // Start with a strong example so a positive verdict appears in the first review.
-const reviewOrder=[ranked[0],...[...RESOURCE_VIDEOS].sort((a,b)=>a.popularity-b.popularity).filter(item=>item.id!==ranked[0].id)];
+const reviewOrder=[ranked[0],...[...RESOURCE_MEDIA].sort((a,b)=>a.popularity-b.popularity).filter(item=>item.id!==ranked[0].id)];
 export const CURSOR_STEPS=reviewOrder.map(item=>{
   const start=nextReview,pickupStart=start+HERO_TIMELINE.approach,inspectStart=pickupStart+HERO_TIMELINE.extract;
   const verdictTime=inspectStart+HERO_TIMELINE.inspect,worthWatching=selected.has(item.id),dragStart=verdictTime,dropEnd=dragStart+HERO_TIMELINE.drag;
@@ -45,11 +46,23 @@ function graphSvg(){
   }
   return`<svg class="ranking-graph" viewBox="0 0 675 550" aria-hidden="true"><g class="ranking-grid" fill="none"><path d="M85 395 385 480 385 488 85 403Z" fill="#dcebed" stroke="#9cbfc3" stroke-width=".6"/><path d="M385 480 555 360 555 368 385 488Z" fill="#e0e9dd" stroke="#9cb99b" stroke-width=".6"/><path d="M85 395V165L255 45V275Z" fill="#f0ebf7" fill-opacity=".65"/><path d="M255 275V45L555 130V360Z" fill="#ece7f3" fill-opacity=".45"/><g stroke="#d6cedf" stroke-width=".65" opacity=".65">${walls}</g><path d="M85 395 385 480 555 360 255 275Z" fill="#fafaf8" stroke="#c7c0b5" stroke-width=".8"/><g stroke="#bdb4c6" stroke-width=".9">${grid}<path d="M85 395V165L385 250 555 130 255 45 85 165M385 250V480M555 130V360M255 45V275"/></g><path d="M85 395V165" stroke="#aa92ce" stroke-width="1.2"/><path d="M85 395 385 480" stroke="#8fbdc2" stroke-width="1.2"/><path d="M385 480 555 360" stroke="#9cb99b" stroke-width="1.2"/><g font-family="Inter,Arial,sans-serif" font-size="10.5" stroke="none" letter-spacing=".25"><text transform="translate(228 464) rotate(15.8)" text-anchor="middle" fill="#71979c">Engagement</text><text transform="translate(488 447) rotate(-35.2)" text-anchor="middle" fill="#7b9b79">Time efficiency</text><text transform="translate(59 340) rotate(-90)" fill="#8b73ac">Learning potential</text></g></g></svg>`;
 }
+function _escape(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
+function _wrap(value,width){
+  const lines=[''];for(const word of value.split(/\s+/)){const last=lines.length-1;if(lines[last]&&lines[last].length+word.length+1>width)lines.push(word);else lines[last]+=(lines[last]?' ':'')+word;}return lines;
+}
+function _documentPreview(item){
+  const title=_wrap(item.title,32),description=_wrap(item.description,44);
+  return`<svg class="resource-preview" viewBox="0 0 320 180" aria-hidden="true"><rect width="320" height="180" fill="#fffdf8"/><rect x="18" y="16" width="5" height="148" rx="2" fill="#a18aba"/><g font-family="Arial,sans-serif" fill="#342c3c">${title.map((line,i)=>`<text x="34" y="${34+i*17}" font-size="14" font-weight="600">${_escape(line)}</text>`).join('')}${description.slice(0,5).map((line,i)=>`<text x="34" y="${48+title.length*17+i*14}" font-size="10.5" fill="#796987">${_escape(line)}</text>`).join('')}</g></svg>`;
+}
 export function createHeroMarkup(){
-  const cards=RESOURCE_VIDEOS.map(item=>`<div class="mini-resource${selected.has(item.id)?' selected-resource':''}" data-resource="${item.id}" style="background-image:url(assets/math-clips/${item.clip}.jpg);transform:${rankedPose(item,selected.has(item.id))};opacity:${selected.has(item.id)?1:.18};z-index:${selected.has(item.id)?40:Math.round(item.efficiency*20)}"><video src="assets/math-clips/${item.clip}.webm" poster="assets/math-clips/${item.clip}.jpg" muted loop playsinline preload="metadata" tabindex="-1" aria-hidden="true" disablepictureinpicture></video><span class="popular-rank">${String(item.popularity).padStart(2,'0')}</span><span class="quality-rank">${String(ranked.findIndex(r=>r.id===item.id)+1).padStart(2,'0')}</span><span class="review-outline"></span><span class="resource-selection"></span></div>`).join('');
+  const cards=RESOURCE_MEDIA.map(item=>{
+    const label=[item.title,item.creator,item.description].filter(Boolean).join(' — ');
+    const preview=item.kind==='video'?`<img class="resource-preview" src="https://i.ytimg.com/vi/${item.youtubeId}/hqdefault.jpg" alt="" width="480" height="360" decoding="async" referrerpolicy="no-referrer">`:_documentPreview(item);
+    return`<a class="mini-resource${selected.has(item.id)?' selected-resource':''}" data-resource="${item.id}" data-kind="${item.kind}" href="${_escape(item.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="${_escape(label)}" aria-label="${_escape(label)}" style="transform:${rankedPose(item,selected.has(item.id))};opacity:${selected.has(item.id)?1:.18};z-index:${selected.has(item.id)?40:Math.round(item.efficiency*20)}">${preview}<span class="popular-rank">${String(item.popularity).padStart(2,'0')}</span><span class="quality-rank">${String(ranked.findIndex(r=>r.id===item.id)+1).padStart(2,'0')}</span><span class="review-outline"></span><span class="resource-selection"></span></a>`;
+  }).join('');
   const verdicts=['check','x'].map(kind=>`<svg class="brain-verdict" data-verdict="${kind}" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="${kind==='check'?'#edf5ec':'#faefec'}" stroke="${kind==='check'?'#b6cfb7':'#dbb9b1'}" stroke-width="1.2"/><path d="${kind==='check'?'m4.5 9 3 3 6-7':'m5.5 5.5 7 7m0-7-7 7'}" fill="none" stroke="${kind==='check'?'#6d9871':'#b17d73'}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`).join('');
   const query=[...SEARCH_QUERY].map((letter,index)=>`<span class="search-letter" data-letter="${index}">${letter}</span>`).join('');
-  return`<div class="video-plot" role="group" aria-label="A cursor searches for vector calculus lessons. 24 different teaching previews appear and are gathered into a folder. The cursor extracts one video at a time, separately checks engagement, learning potential and time efficiency, then places it in a three-dimensional graph. The Skatebored brain panel shows a small top-right checkmark or X when ratings finish. The four highest-rated resources are highlighted. The ranking is illustrative.">
+  return`<div class="video-plot" role="group" aria-label="A cursor searches for ${SEARCH_QUERY}. 18 YouTube videos and six written resources appear and are gathered into a folder. The cursor extracts one resource at a time, separately checks engagement, learning potential and time efficiency, then places it in a three-dimensional graph. The Skatebored brain panel shows a small top-right checkmark or X when ratings finish. The four highest-rated resources are highlighted. Each resource links to its original source. The ranking is illustrative.">
     ${graphSvg()}
     <div class="hero-search" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="hero-search-query">${query}<span class="search-caret"></span></span><span class="hero-search-submit"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></div>
     <div class="resource-folder" aria-hidden="true"><svg viewBox="0 0 112 90"><path d="M8 22Q8 16 14 16H43L52 25H99Q105 25 105 31V74H8Z" fill="#d9cce9" stroke="#a998bd"/><path d="M13 31H100V74H13Z" fill="#f8f5fb"/><path d="M6 40Q5 35 11 35H103Q109 35 108 41L103 76Q103 81 97 81H16Q10 81 10 76Z" fill="#e9e0f1" stroke="#ac9abd" stroke-width="1.2"/><path d="M20 44H95" stroke="#fdfbff" stroke-width="1.5"/></svg><span>Study resources</span></div>
@@ -59,26 +72,44 @@ export function createHeroMarkup(){
 }
 export function initHeroAnimation(root){
   if(!root)return;root.classList.add('hero-story');root.innerHTML=createHeroMarkup();
-  const plot=root.querySelector('.video-plot'),toggle=root.querySelector('.hero-toggle'),media=matchMedia('(prefers-reduced-motion: reduce)'),videos=[...root.querySelectorAll('video')];
-  let animations=[],clock=null,userPaused=false,inView=true;
+  const plot=root.querySelector('.video-plot'),toggle=root.querySelector('.hero-toggle'),media=matchMedia('(prefers-reduced-motion: reduce)'),cards=[...root.querySelectorAll('.mini-resource')];
+  let animations=[],clock=null,userPaused=false,inView=true,previewFrame=0,player=null,playingId=null;
   const resize=()=>{plot.style.transform=`scale(${root.clientWidth/675})`;};new ResizeObserver(resize).observe(root);resize();
-  videos.forEach((video,index)=>{video.muted=true;video.defaultMuted=true;video.addEventListener('loadeddata',()=>{if(video.duration>1)video.currentTime=(index*.7)%Math.min(video.duration-1,8);},{once:true});});
+  function _clearPreview(){cancelAnimationFrame(previewFrame);previewFrame=0;player?.remove();player=null;playingId=null;}
+  function _syncPreview(){
+    const time=clock?.currentTime??0;
+    for(const item of RESOURCE_MEDIA){
+      const appear=HERO_TIMELINE.results+(item.popularity-1)*28,stored=HERO_TIMELINE.collect+(item.popularity-1)*HERO_TIMELINE.collectionStagger+HERO_TIMELINE.collectionDuration,step=CURSOR_STEPS.find(s=>s.id===item.id);
+      cards[item.id].inert=!media.matches&&(time<appear||(time>=stored&&time<step.pickupStart));
+    }
+    const step=CURSOR_STEPS.find(s=>time>=s.inspectStart&&time<s.dropEnd),item=step&&RESOURCE_MEDIA[step.id];
+    const nextId=item?.kind==='video'?item.id:null;
+    if(nextId!==playingId){
+      player?.remove();player=null;playingId=nextId;
+      if(nextId!==null){
+        player=document.createElement('iframe');player.className='resource-player';player.title=item.title;player.tabIndex=-1;player.setAttribute('aria-hidden','true');player.allow='autoplay; encrypted-media';player.referrerPolicy='strict-origin-when-cross-origin';
+        player.src=`https://www.youtube-nocookie.com/embed/${item.youtubeId}?autoplay=1&mute=1&controls=0&loop=1&playlist=${item.youtubeId}&playsinline=1&rel=0`;
+        cards[item.id].insertBefore(player,cards[item.id].querySelector('.popular-rank'));
+      }
+    }
+    if(clock?.playState==='running')previewFrame=requestAnimationFrame(_syncPreview);
+  }
   function setControl(mode){
     const icon=mode==='pause'?'M9 6v12M15 6v12':mode==='play'?'m9 5 10 7-10 7Z':'M5 8a8 8 0 1 1-1 7M5 3v5h5';
     toggle.innerHTML=`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icon}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     toggle.setAttribute('aria-label',`${mode==='pause'?'Pause':mode==='play'?'Play':'Restart'} the video-ranking animation`);root.dataset.complete=String(mode==='restart');
   }
   function animate(el,frames,options){const a=el.animate(frames,{fill:'both',...options});a.pause();animations.push(a);return a;}
-  function pause(){animations.forEach(a=>{if(a.playState==='running')a.pause();});videos.forEach(v=>v.pause());setControl((clock?.currentTime??0)>=HERO_TIMELINE.duration?'restart':'play');}
+  function pause(){animations.forEach(a=>{if(a.playState==='running')a.pause();});_clearPreview();setControl((clock?.currentTime??0)>=HERO_TIMELINE.duration?'restart':'play');}
   function play(){
     if(media.matches||userPaused||!inView||document.hidden)return;
     if((clock?.currentTime??0)>=HERO_TIMELINE.duration){setControl('restart');return;}
-    animations.forEach(a=>{if((a.currentTime??0)<a.effect.getComputedTiming().endTime)a.play();});videos.forEach(v=>v.play().catch(()=>{}));setControl('pause');
+    animations.forEach(a=>{if((a.currentTime??0)<a.effect.getComputedTiming().endTime)a.play();});cancelAnimationFrame(previewFrame);_syncPreview();setControl('pause');
   }
   function setup(){
-    animations.forEach(a=>a.cancel());animations=[];videos.forEach(v=>v.pause());root.dataset.motion=media.matches?'reduced':'full';
-    if(media.matches){clock=null;root.dataset.complete='true';return;}
-    clock=animate(plot,[{opacity:1},{opacity:1}],{duration:HERO_TIMELINE.duration});clock.onfinish=()=>{videos.forEach(v=>v.pause());setControl('restart');};
+    animations.forEach(a=>a.cancel());animations=[];_clearPreview();root.dataset.motion=media.matches?'reduced':'full';
+    if(media.matches){clock=null;cards.forEach(card=>{card.inert=false;});root.dataset.complete='true';return;}
+    clock=animate(plot,[{opacity:1},{opacity:1}],{duration:HERO_TIMELINE.duration});clock.onfinish=()=>{_clearPreview();setControl('restart');};
     const t=HERO_TIMELINE,done=CURSOR_STEPS.at(-1).dropEnd;
     const fade=(el,start,end,show=true)=>animate(el,show?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],{delay:start,duration:end-start,easing:easeOut});
     const search=root.querySelector('.hero-search'),folder=root.querySelector('.resource-folder');
@@ -93,7 +124,7 @@ export function initHeroAnimation(root){
     animate(root.querySelector('.search-caret'),[{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.55},{opacity:0,offset:.65},{opacity:0}],{delay:t.typing-200,duration:700,iterations:4});
     animate(root.querySelector('.hero-search-submit'),[{transform:'scale(1)'},{transform:'scale(.9)',offset:.45},{transform:'scale(1)'}],{delay:t.submit-100,duration:300,easing:easeOut});
     animate(folder,[{opacity:0,offset:0},{opacity:0,offset:(t.collect-700)/t.duration},{opacity:1,offset:(t.collect-200)/t.duration},{opacity:1,offset:done/t.duration},{opacity:0,offset:(done+600)/t.duration},{opacity:0,offset:1}],{duration:t.duration});
-    RESOURCE_VIDEOS.forEach(item=>{
+    RESOURCE_MEDIA.forEach(item=>{
       const card=root.querySelector(`[data-resource="${item.id}"]`),step=CURSOR_STEPS.find(s=>s.id===item.id),finalOpacity=selected.has(item.id)?1:.22;
       const appear=t.results+(item.popularity-1)*28,collect=t.collect+(item.popularity-1)*t.collectionStagger,stored=collect+t.collectionDuration;
       animate(card,[{transform:flatPose(item.popularity-1)+' translateY(8px) scale(.92)',offset:0},{transform:flatPose(item.popularity-1)+' translateY(8px) scale(.92)',offset:appear/t.duration,easing:easeOut},{transform:flatPose(item.popularity-1),offset:(appear+300)/t.duration},{transform:flatPose(item.popularity-1),offset:collect/t.duration,easing:easeMove},{transform:folderPose,offset:stored/t.duration},{transform:folderPose,offset:step.pickupStart/t.duration,easing:easeMove},{transform:reviewPose,offset:step.inspectStart/t.duration},{transform:reviewPose,offset:step.dragStart/t.duration,easing:easeMove},{transform:rankedPose(item,selected.has(item.id)),offset:step.dropEnd/t.duration},{transform:rankedPose(item,selected.has(item.id)),offset:1}],{duration:t.duration});
@@ -109,7 +140,7 @@ export function initHeroAnimation(root){
     const cursorFrames=[{transform:'translate3d(220px,285px,0px)',offset:0},{transform:'translate3d(355px,240px,0px)',offset:500/t.duration},{transform:'translate3d(355px,240px,0px)',offset:2700/t.duration,easing:easeMove},{transform:'translate3d(554px,238px,0px)',offset:3100/t.duration},{transform:'translate3d(554px,238px,0px)',offset:5600/t.duration,easing:easeMove},{transform:pointer(flatPoint(0)),offset:6200/t.duration},{transform:pointer(flatPoint(0)),offset:t.collect/t.duration,easing:easeMove},{transform:rest,offset:(t.collect+t.collectionDuration)/t.duration}];
     const verdictFrames={check:[{opacity:0,transform:"scale(.8)",offset:0}],x:[{opacity:0,transform:"scale(.8)",offset:0}]},bubbleFrames=[{opacity:0,offset:0}],criteriaFrames=[[],[],[]],barFrames=[[],[],[]];let previous=rest;
     for(const step of CURSOR_STEPS){
-      const item=RESOURCE_VIDEOS.find(r=>r.id===step.id),target=pointer(projectResource(item));
+      const item=RESOURCE_MEDIA.find(r=>r.id===step.id),target=pointer(projectResource(item));
       cursorFrames.push({transform:previous,offset:step.start/t.duration,easing:easeMove},{transform:rest,offset:step.pickupStart/t.duration,easing:easeMove},{transform:review,offset:step.inspectStart/t.duration},{transform:review,offset:step.dragStart/t.duration,easing:easeMove},{transform:target,offset:step.dropEnd/t.duration});previous=target;
       bubbleFrames.push({opacity:0,offset:step.inspectStart/t.duration},{opacity:1,offset:(step.inspectStart+120)/t.duration},{opacity:1,offset:(step.dropEnd-180)/t.duration},{opacity:0,offset:step.dropEnd/t.duration});
       verdictFrames[step.worthWatching?'check':'x'].push({opacity:0,transform:'scale(.8)',offset:step.verdictTime/t.duration,easing:easeOut},{opacity:1,transform:'scale(1)',offset:(step.verdictTime+200)/t.duration},{opacity:1,transform:'scale(1)',offset:(step.dropEnd-180)/t.duration},{opacity:0,transform:'scale(1)',offset:step.dropEnd/t.duration});

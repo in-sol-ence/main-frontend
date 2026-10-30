@@ -1,5 +1,14 @@
 // Landing page copy. After editing, run `npm run build`.
 
+export const comparison = {
+  title: 'Good teaching should be evaluated based on learner feedback',
+  titleFaded: 'not arbitrary search algorithms.',
+  searchHeading: 'Current search engine and LLM outputs.',
+  skateboredHeading: 'Skatebored outputs for the same query.',
+  sortLabel: 'Sorted By:',
+  sortCriteria: ['Popularity', 'Content'],
+}
+
 export const landing = {
   // Typed one after another, looping forever.
   // Wrap any text in [square brackets] to show it in red.

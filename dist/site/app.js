@@ -1,7 +1,7 @@
 import { createClipPlayer } from './youtube-player.js?v=immediate-player-3';
 import { vectorQuestions, vectorRoute, searchTopic, lessons, bloomSteps, spreadSteps, workedSteps, practiceQuestions, lessonClips, lessonClipUrl } from './demo-engine.js?v=immediate-player-3';
 import { workedDiagram, bloomWorkedDiagram } from './lesson-visuals.js?v=demo-text-cleanup-1';
-import { initHeroAnimation } from './hero-animation.js?v=vector-calculus-1';
+import { initHeroAnimation } from './hero-animation.js?v=quadratic-resources-1';
 import { createMindMapState, initMindMap, proficiencyScaleMarkup } from './mind-map.js?v=demo-depth-3';
 
 initHeroAnimation(document.querySelector('.hero-visual'));

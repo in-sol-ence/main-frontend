@@ -1,5 +1,20 @@
 # Skatebored frontend handover
 
+## Comparison copy (2026-10-30)
+
+The comparison heading now reads “Good teaching should be evaluated based on
+learner feedback” followed by “not arbitrary search algorithms.” on a new line
+in the existing faded `h2 span` style. It uses `comparison.title` and
+`comparison.titleFaded` in `copy/landing.js` and is published by the same copy sync.
+
+The first comparison below the hero now uses “Current search engine and LLM
+outputs.” and “Skatebored outputs for the same query.” Its search panel reads
+“Sorted By:” with separate Popularity and Content elements, each using the
+existing dashed-border styling. These labels come from `comparison` in
+`copy/landing.js`; the copy sync publishes them into `dist/site/index.html`.
+The sorting criteria are separate `<strong>` elements. Verification: copy sync, JavaScript
+syntax checks, transition tests, and `git diff --check`; generated HTML reviewed.
+
 ## Current deployment: reference-led landing site (2026-10-30)
 
 The current user-selected destination is `in-sol-ence/main-frontend`, connected to
@@ -1095,6 +1110,41 @@ Verification: root 21/21 (the knowledge-space checksum test now passes too),
 spatial 141/141, all checks and the build pass; the finale test now asserts the
 point is forwarded once, only from the entered study, that the journey stays
 on screen, and that a malformed point falls back to the centre.
+
+## Hero search copy (2026-10-30)
+
+The paragraph under the hero title now reads: “Great teaching is out there.
+Finding it takes work. We’re building an engine that finds the best explanations
+and brings them together into a learning path built around you.” Its source is
+`descriptionLines` in `copy/hero.js`; the copy sync also updates the static hero
+paragraph in `dist/site/index.html`. Existing desktop break markup is retained.
+The copy sync, hero test, three required JavaScript syntax checks, transition
+tests (3/3), and `git diff --check` pass. This wording update was checked in the
+generated HTML; browser rendering was not rechecked.
+
+The landing site's animated search now types "Explain quadratic equations".
+Its source is `copy/hero.js`; `scripts/sync-copy.mjs` publishes it into both
+`dist/copy/` and `dist/site/copy/`, so the Vercel `dist/site` output can import
+the same wording. The hero's accessible description uses that query too.
+The supplied attachments have now been recovered and mapped: all 18 videos
+use the direct YouTube IDs from the revised table, followed by the six written
+resources. `copy/hero.js` owns each title, creator, explanation, and source URL.
+Each card is a native source link opening in a new tab. Video thumbnails come
+from the same YouTube ID; only the video being reviewed loads a muted player.
+Written sources show document previews containing their supplied wording.
+The card positions, graph, and animation timing remain the same. Frame styles
+accommodate the supplied thumbnails/documents and the single embedded player.
+Pause, offscreen state, and reduced motion unload that player. Stored/hidden
+cards are inert, while reduced motion leaves every source link accessible.
+
+Verification: the build, all 28 root tests, the hero and three required
+JavaScript syntax checks, and `git diff --check` pass. Tests pin all 18 YouTube
+IDs and six written source URLs, inspect every card's link and wording, and
+exercise the active player, pause, document review, and reduced motion.
+Live playback and browser rendering remain unverified. Local preview is blocked:
+binding the HTTP server to `127.0.0.1:4173` returned `Operation not permitted`,
+and `open_in_codex` also failed. To preview on the host, serve `dist/site/`
+with `python3 -m http.server 4173 --directory dist/site`.
 
 ## Opening copy and red emphasis (2026-09-22)
 
