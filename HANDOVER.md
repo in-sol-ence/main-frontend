@@ -8,7 +8,7 @@ in the existing faded `h2 span` style. It uses `comparison.title` and
 `comparison.titleFaded` in `copy/landing.js` and is published by the same copy sync.
 
 The first comparison below the hero now uses “Current search engine and LLM
-outputs.” and “Skatebored outputs for the same query.” Its search panel reads
+outputs.” and “Skatebored outputs”. Its search panel reads
 “Sorted By:” with separate Popularity and Content elements, each using the
 existing dashed-border styling. These labels come from `comparison` in
 `copy/landing.js`; the copy sync publishes them into `dist/site/index.html`.
@@ -1145,6 +1145,53 @@ Live playback and browser rendering remain unverified. Local preview is blocked:
 binding the HTTP server to `127.0.0.1:4173` returned `Operation not permitted`,
 and `open_in_codex` also failed. To preview on the host, serve `dist/site/`
 with `python3 -m http.server 4173 --directory dist/site`.
+
+## Curriculum section copy (2026-10-30)
+
+Replaced only the existing curriculum headline and its two paragraphs with the
+user's exact copy. The heading keeps its explicit break and faded second line:
+"Good explanations." / "A path that adapts to you." Source is `curriculum` in
+`copy/landing.js`; the existing copy sync publishes it into the same HTML nodes.
+Concept-map connections and KT estimates remain distinct in the wording.
+No styles, visual markup, or other sections were changed by this update.
+
+Verification: exact HTML/text comparison confirms only these three text regions
+differ from the preceding working tree. Copy tests pass. Browser review on the
+local preview at 1440px desktop width shows the full section without clipping.
+At 390px mobile width the unchanged two-column grid gives each column 130px:
+the headline has 177px scroll width (47px beyond its column), and paragraphs
+wrap into very narrow lines. Reported this layout issue; no visual or wording
+fix was applied. The temporary viewport override was reset after verification.
+
+## Process card wording revision (2026-10-30)
+
+Card 02's image title is now "Fitting a model to you." The headlines now read
+"Different resources. Connected by what they  teach.", "A knowledge tracing
+model that learns as you do.", and "Reinforcement learning  finding optimal
+resources." Each headline is a single string with no explicit `<br>`; natural
+wrapping follows the existing layout. The requested double spaces are retained
+in the source. Bodies, tags, images, and styles remain unchanged. Copy sync,
+both copy tests, exact HTML comparison, and `git diff --check` pass.
+
+## Three process cards: exact copy update (2026-10-30)
+
+The three existing problem cards now read "Embedding resources.", "Fitting a
+student model to you.", and "Optimizing." Their exact headlines, descriptions,
+and separate tags are stored in `problemCards` in `copy/landing.js` and synced
+into the existing card markup by `scripts/sync-copy.mjs`. Headline breaks are
+explicit `<br>` elements. Numbering 01–03, order, image markup, and styles stay
+unchanged; no described systems were implemented.
+
+Verification: build, all 28 tests, required JavaScript syntax checks, and
+`git diff --check` pass. Before/after checks confirm exact copy, tag separation,
+image/stylesheet checksums, unchanged card structure, and byte-identical HTML
+outside these three cards relative to the working tree before this change.
+Existing edits in other sections are retained. Browser security policy blocked
+the local-file preview, so rendered desktop/mobile clipping checks remain
+unverified. A static measurement of Card 02's title in the supplied Inter font
+(220.8px at 18px, including existing letter spacing) flags possible clipping
+against the image's angled clip-path at narrower widths. No design or wording
+adjustment was made; report this concern before any visual fix.
 
 ## Opening copy and red emphasis (2026-09-22)
 
