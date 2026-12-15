@@ -3,7 +3,9 @@
 All wording a visitor reads in the demo lives here. Edit the text between the
 quotes, then run `npm run build` to publish it into `dist/`.
 
-- `landing.js`: the typed phrases on the first page and its two buttons.
+- `landing.js`: for the production site (`dist/site/`): the `cta` (Get early access label and link),
+  the `journey` narration for the #curriculum route section, and the three `problemCards`.
+  `landing` still holds the typed phrases of the legacy `dist/index.html` page.
 - `hero.js`: the hero search text and the supplied 18 YouTube videos and six written resources, including titles, descriptions, and original links.
 - `demo.js`: the 3D knowledge space: intro, Next, the four stages, closing line.
 - `journey.js`: the spatial path: the opening statement, the topic line, the

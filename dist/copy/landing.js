@@ -1,17 +1,31 @@
 // Landing page copy. After editing, run `npm run build`.
 
-export const curriculum = {
-  headline: ['Good explanations.', 'A path that adapts to you.'],
-  paragraphs: [
-    'We’re building a way to connect videos, notes, and practice questions into a curriculum around your goals, linking each concept to the knowledge it builds on.',
-    'We’re using knowledge tracing (KT) to estimate what you understand from your practice answers and update that picture as you learn. Alongside a map of connected concepts across courses, these estimates help guide what comes next: an explanation, a practice question, or a chance to revisit a foundation.',
+// Primary call to action, used in the header, hero and question panels.
+// Swap href for the waitlist URL when there is one.
+export const cta = {
+  label: 'Get early access',
+  href: 'mailto:sol.mahajan@utexas.edu?subject=Skatebored%20early%20access',
+}
+
+// The scroll-driven route through a linear algebra course (#curriculum).
+// The concepts and percentages in the scene are an illustrative example.
+export const journey = {
+  headline: 'The route through what you know.',
+  lede: 'A course is a map of connected ideas. Skatebored estimates where you stand on it, then walks you forward.',
+  beats: [
+    { say: 'Skatebored estimates what you know.', note: 'Knowledge tracing reads your practice answers and keeps an estimate of what you understand.' },
+    { say: 'Then picks what comes next.', note: 'The next concept is the one you are ready for, with a video or a question to get there.' },
+    { say: 'Each answer updates the map.', note: 'The estimate moves as you learn, so the route bends around what you already have.' },
+    { say: 'Until the whole course is yours.', note: '' },
   ],
+  course: 'Linear algebra',
+  caption: 'Illustrative example',
 }
 
 export const problemCards = [
   {
     title: 'Embedding resources.',
-    headline: ['Different resources. Connected by what they  teach.'],
+    headline: ['Different resources, connected by what they teach.'],
     body: 'We’re building a shared representation of videos, notes, and questions, connecting them through the concepts they teach and the knowledge they require.',
     tags: ['Concepts', 'Connections'],
   },
@@ -23,20 +37,11 @@ export const problemCards = [
   },
   {
     title: 'Optimizing.',
-    headline: ['Reinforcement learning  finding optimal resources.'],
+    headline: ['Reinforcement learning that picks what comes next.'],
     body: 'We’re building a system that uses your student model to choose and sequence resources toward your goals, improving its choices through feedback on your progress.',
     tags: ['Resource selection', 'Adaptive paths', 'Learner feedback'],
   },
 ]
-
-export const comparison = {
-  title: 'Good teaching should be evaluated based on learner feedback',
-  titleFaded: 'not arbitrary search algorithms.',
-  searchHeading: 'Current search engine and LLM outputs.',
-  skateboredHeading: 'Skatebored outputs',
-  sortLabel: 'Sorted By:',
-  sortCriteria: ['Popularity', 'Content'],
-}
 
 export const landing = {
   // Typed one after another, looping forever.

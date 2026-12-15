@@ -1,5 +1,84 @@
 # Skatebored frontend handover
 
+## Genesis redesign: sunrise palette and 3D course route (2026-12-15)
+
+Branch `redesign/genesis-sunrise`. Production is still the static `dist/site/`
+(Vercel `outputDirectory: dist/site`). AGENTS.md is stale; follow this file.
+
+**Page, top to bottom:** header → hero (“Learning is broken. We’re fixing it.”,
+cursor-led ranking animation kept) → `#why` problem cards → `#curriculum` 3D
+course route → `#institutions` tabbed question panels → `#site-footer` (rendered
+by the separate footer module `footer.js`/`footer.css`; this page only provides
+`<footer id="site-footer" class="site-footer" aria-label="Site footer"></footer>`,
+the two head tags and the `#brand-lockup` symbol). Removed: learning strip,
+comparison (`#approach`), demo (`#demo`), compact mind map, FAQ (`#questions`),
+the Resources dropdown and the old signature footer. Nav: Why Skatebored,
+How it adapts, Questions.
+
+**CTA:** every “Get early access” link carries `data-cta`; label and href come
+from `copy/landing.js` `cta` (currently
+`mailto:sol.mahajan@utexas.edu?subject=Skatebored%20early%20access`). Swap the
+href there for the waitlist URL and run `npm run build`.
+
+**Palette/texture:** tokens in `styles.css` `:root` (peach #f2c29d, apricot
+#f3b389, sunrise #e99362, cream #fcecdf, rust #8f3c20, ink #2a1d16). Hero has
+blurred radial sunrise blobs (`.sunrise`); a fixed SVG feTurbulence film grain
+(`.grain`) covers the page. The question panel is a deep ember gradient with
+cream type; its four diagrams (`assets/learning-*.svg`) were recolored in place.
+The hero animation's inline colors were remapped to the palette. Type: Libre
+Baskerville headings, Fraunces italic second lines and journey narration
+(Fraunces Roman now loaded for 3D labels), Inter body. No lavender/cyan left.
+
+**Problem cards:** the three cropped reference screenshots
+(classroom/student/knowledge-field.png, from the “Zaro” reference site per
+provenance) were replaced with original inline SVG line drawings
+(embedding, knowledge tracing curve, chosen route). Wording still syncs from
+`problemCards`; the two double-space headlines were fixed.
+
+**3D route (`journey.js` + `journey.css`):** port of the approved
+`mockups/journey3d.html`. Narration (headline, lede, four beats, course name,
+“Illustrative example” caption) lives in `copy/landing.js` `journey` and is
+rendered into the HTML between `<!-- journey:copy -->` markers by
+`scripts/sync-copy.mjs`, so it reads without JavaScript. Concepts are the
+illustrative linear algebra/vectors route (no real learner data, no video
+durations). Three.js r185 is vendored in `dist/site/vendor/three/` (copied
+from `atlas/vendor/`, with license) and loaded by relative dynamic `import()`
+only when the section is within 300px of the viewport; rendering stops when
+the section is off screen or the tab is hidden. Layout (320vh sticky scroll vs
+static) is decided before first paint, so loading never shifts the page.
+Mockup fixes: concepts the camera has passed fade by camera distance /
+bottom-edge / on-screen size instead of showing a clipped giant ring; labels
+flip and clamp inside the frame, phone chips stack on the roomier side of the
+concept and clamp to the viewport, and phone label opacity floors were raised.
+Easing is frame-rate independent. Reduced motion: one composed frame (p=1)
+with all narration stacked. No WebGL or a failed load: static stacked copy on
+a CSS glow.
+
+**Files.** Added `dist/site/journey.js`, `journey.css`,
+`vendor/three/{three.module.min.js,three.core.min.js,THREE-LICENSE.txt}`,
+`tests/landing/page.test.mjs`. Rewritten: `index.html`, `styles.css`,
+`app.js` (header, mobile menu, tabs only), `scripts/sync-copy.mjs`.
+Removed: `demo-engine.js`, `lesson-visuals.js`, `youtube-player.js`,
+`mind-map.js`, their tests (`demo`, `mind-map`, `youtube-player`),
+`assets/{hero-clips,math-clips}/`, `demo-field.png`, `governance.png`,
+`about-this-demo.txt`, `KaushanScript*`, `hero-ranked-poster.png`, and the three
+reference photos; `provenance.json` pruned to existing assets.
+`copy/landing.js`: `curriculum` and `comparison` removed; `cta` and `journey`
+added (`landing` kept for the legacy `dist/index.html` tests).
+
+**Verification (2026-12-15):** `npm run build`; `npm test` 33/33;
+`npm run test:landing` 10/10 (hero, hero playback, footer, new page tests:
+section order, anchors resolve, CTA from copy, footer contract, journey copy,
+vendored three/no CDN, no old tokens); `node --check` on app/journey/hero JS;
+`git diff --check`. Playwright Chromium (`--use-gl=swiftshader`) against
+`python3 -m http.server 4173 --directory dist/site`: 1440×900 per section,
+the route at 0/35/70/100%, 390×844 route at 0/50/80% plus full page,
+reduced motion; zero console errors or failed requests; no horizontal
+overflow at 390px; Three.js not requested at first paint. Screenshots:
+`/home/claude/notes/shots/page_*.png`. Not checked: real GPUs/Safari/iOS,
+live Vercel deploy. Headless YouTube previews show “Video unavailable”
+offline (pre-existing hero behavior).
+
 ## Comparison copy (2026-10-30)
 
 The comparison heading now reads “Good teaching should be evaluated based on

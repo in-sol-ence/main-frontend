@@ -1,6 +1,6 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { descriptionLines } from '../copy/hero.js'
-import { comparison, problemCards, curriculum } from '../copy/landing.js'
+import { problemCards, cta, journey } from '../copy/landing.js'
 
 // copy/ holds all visitor-facing wording. The landing script is served straight
 // from dist/, so it reads this generated copy; never edit dist/copy/ in place.
@@ -14,8 +14,10 @@ await cp(new URL('copy/hero.js', root), new URL('hero.js', siteCopy))
 const siteIndex = new URL('dist/site/index.html', root)
 const siteHtml = await readFile(siteIndex, 'utf8')
 const escapeHtml = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+const escapeAttr = text => escapeHtml(text).replaceAll('"', '&quot;')
+
 let cardIndex = 0
-const updatedHtml = siteHtml.replace(/<article class="problem-card">[\s\S]*?<\/article>/g, cardHtml => {
+let html = siteHtml.replace(/<article class="problem-card">[\s\S]*?<\/article>/g, cardHtml => {
   const card = problemCards[cardIndex++]
   if (!card) throw new Error('Unexpected extra problem card')
   return cardHtml
@@ -29,16 +31,25 @@ const updatedHtml = siteHtml.replace(/<article class="problem-card">[\s\S]*?<\/a
       (_, before, after) => before + card.tags.map(tag => '<span>' + escapeHtml(tag) + '</span>').join('') + after)
 }).replace(/(<div class="hero-copy">\s*<h1\b[^>]*>[\s\S]*?<\/h1>\s*<p>)[\s\S]*?(<\/p>)/,
   (_, before, after) => before + descriptionLines.map(escapeHtml).join('<br class="desktop-break"> ') + after)
-  .replace(/(<h2 id="comparison-title">)[\s\S]*?(<\/h2>)/,
-    (_, before, after) => before + escapeHtml(comparison.title) + '<br><span>' + escapeHtml(comparison.titleFaded) + '</span>' + after)
-  .replace(/(<article class="learner-panel standard">[\s\S]*?<h3>)[\s\S]*?(<\/h3>)/,
-    (_, before, after) => before + escapeHtml(comparison.searchHeading) + after)
-  .replace(/(<article class="learner-panel adaptive">[\s\S]*?<h3>)[\s\S]*?(<\/h3>)/,
-    (_, before, after) => before + escapeHtml(comparison.skateboredHeading) + after)
-  .replace(/(<article class="learner-panel standard">[\s\S]*?<div class="path-heading">)[\s\S]*?(<\/div>)/,
-    (_, before, after) => before + escapeHtml(comparison.sortLabel) + ' ' + comparison.sortCriteria.map(criterion => '<strong>' + escapeHtml(criterion) + '</strong>').join(' ') + after)
 if (cardIndex !== problemCards.length) throw new Error('Expected all three problem cards')
-const curriculumHtml = updatedHtml.replace(/(<div class="curriculum-copy"><h2 id="curriculum-title">)[\s\S]*?(<\/h2><p>)[\s\S]*?(<\/p><p>)[\s\S]*?(<\/p><\/div>)/,
-  (_, before, firstParagraph, secondParagraph, after) => before + escapeHtml(curriculum.headline[0]) + '<br><span>' + escapeHtml(curriculum.headline[1]) + '</span>' + firstParagraph + escapeHtml(curriculum.paragraphs[0]) + secondParagraph + escapeHtml(curriculum.paragraphs[1]) + after)
-await writeFile(siteIndex, curriculumHtml)
+
+// Every "Get early access" link carries data-cta.
+let ctaCount = 0
+html = html.replace(/<a ([^>]*?)data-cta href="[^"]*">[^<]*<\/a>/g, (_, attrs) => {
+  ctaCount++
+  return `<a ${attrs}data-cta href="${escapeAttr(cta.href)}">${escapeHtml(cta.label)}</a>`
+})
+if (!ctaCount) throw new Error('Expected at least one data-cta link')
+
+// The journey narration is rendered into the page so it reads without JavaScript.
+const beats = [
+  `<div class="journey-beat is-on" data-beat="0"><h2 id="journey-title">${escapeHtml(journey.headline)}</h2><p class="journey-lede">${escapeHtml(journey.lede)}</p></div>`,
+  ...journey.beats.map((beat, i) => `<div class="journey-beat" data-beat="${i + 1}"><p class="journey-say">${escapeHtml(beat.say)}</p>${beat.note ? `<p class="journey-note">${escapeHtml(beat.note)}</p>` : ''}</div>`),
+]
+const journeyCopy = /(<!-- journey:copy -->)[\s\S]*?(<!-- \/journey:copy -->)/
+if (!journeyCopy.test(html)) throw new Error('Expected the journey copy markers')
+html = html.replace(journeyCopy, (_, before, after) => before + beats.join('') + `<p class="journey-caption">${escapeHtml(journey.caption)}</p>` + after)
+  .replace(/(<span data-journey-course>)[\s\S]*?(<\/span>)/, (_, before, after) => before + escapeHtml(journey.course) + after)
+
+await writeFile(siteIndex, html)
 console.log('Synced copy/ to dist/copy/')
