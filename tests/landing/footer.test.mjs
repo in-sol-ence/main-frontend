@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {statSync} from 'node:fs';
 import {parseHTML} from 'linkedom';
 import {
-  COLLAGES, MAX_PULL, SPRING, SCROLL_RATE, CYCLE_MS, REVEAL_PULL, renderFooter, collageForPull, _frameIndexAt, rubberBand,
+  COLLAGES, MAX_PULL, SPRING, SCROLL_RATE, CYCLE_MS, REVEAL_PULL, HOLD_MS, OPEN_PULL, OPEN_RATE, _pullTarget, renderFooter, collageForPull, _frameIndexAt, rubberBand,
   rubberBandInverse, dampTo, simulateSpring, createMomentumDetector, wheelPixels,
 } from '../../dist/site/footer.js';
 
@@ -51,6 +51,16 @@ const cuts = frames.map((f, k) => [f, k]).filter(([f], k) => k && f !== frames[k
 const gaps = cuts.slice(1).map((t, i) => t - cuts[i]);
 assert.ok(gaps.every(g => g > 160 && g < 190), `Cut gaps ${gaps.map(g => g.toFixed(0)).join(', ')}ms.`);
 assert.equal(new Set(frames).size, frames.length ? Math.min(COLLAGES.length, 12) : 0, 'A 2s hold shows 12 distinct strips.');
+
+// Long dwell: after the last wheel input the band holds open for HOLD_MS, still cutting, then springs back.
+assert.ok(HOLD_MS >= 1400 && HOLD_MS <= 1800, `Hold ${HOLD_MS}ms.`);
+assert.ok(Math.floor(HOLD_MS / CYCLE_MS) >= 8, `${Math.floor(HOLD_MS / CYCLE_MS)} more strips during the hold.`);
+assert.ok(OPEN_PULL >= 260 && OPEN_PULL <= 320 && OPEN_PULL < MAX_PULL, 'A comfortable open height under the rubber-band cap.');
+assert.equal(_pullTarget(120, false), rubberBand(120), 'Before the reveal the pull follows the finger.');
+for (const raw of [0, 60, 600, 5000]) assert.equal(_pullTarget(raw, true), OPEN_PULL, 'Once revealed, wheel noise cannot move the target.');
+// From the reveal threshold, the open height is reached (within 3px) in under ~0.7s at 60fps.
+{ let p = REVEAL_PULL, t = 0; while (OPEN_PULL - p > 3) { p = dampTo(p, OPEN_PULL, OPEN_RATE, 1 / 60); t += 1 / 60; }
+  assert.ok(t < 0.7, `Eases open in ${t.toFixed(2)}s.`); }
 
 // Index wrapping used by the cycling and the keyboard bump.
 assert.deepEqual(Array.from({length: 14}, (_, n) => collageForPull(n, 6)), [0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0, 1]);

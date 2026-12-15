@@ -1,5 +1,54 @@
 # Skatebored frontend handover
 
+## Tamed italic, first-screen strip, two-line subtitle, long footer dwell, panel vignettes (2026-12-15, Chris's third review)
+
+Supersedes the Fraunces settings, footer release timing and question-panel diagram notes below.
+
+**One italic.** `Fraunces-Italic.ttf` has `opsz 9–144`, `wght 100–900`, `SOFT 0–100`, `WONK 0–1` (default WONK 1 is the
+swash/wonky form). Every Fraunces italic now uses `--italic-axes:'opsz' 48,'SOFT' 0,'WONK' 0` (`styles.css` `:root`):
+the hero's "fixing", section h2 second lines (problem and question panels), the ranking caption, and the journey
+headline/narration (`journey.css`, with the same fallback). "fixing" is `font-size:1.1em` (measured: Fraunces x-height at
+opsz 48 is 94/106 of Libre Baskerville's, so 1.1–1.13em levels them), `font-weight:400`, `line-height:0` (no line-box
+bump), `letter-spacing:-.02em`, solid `--accent`. h2 spans are 1.1em / weight 360; journey lines weight 340. No
+`'SOFT' 100` or `'WONK' 1` remains (tested).
+
+**Learning strip** (back from f5780fb, re-skinned). `<section class="learning-strip">` directly after the hero: label
+"What we look for in good teaching" over three dashed `#e3dcd3` boxes (Libre Baskerville, ink), and "The result" /
+"Better learning." on the right, the one accent touch (accent text, accent dashed border). Labels are Inter
+`font-variant-caps:all-small-caps`, warm grey. Words live in `copy/landing.js` `learningStrip`; `sync-copy.mjs`
+rewrites the whole section. Height `--strip-h:132px`; the hero is `min-height:max(640px,calc(100svh - var(--strip-h)))`,
+so at 1440×900 the strip spans y 768–900. ≤760 px it stacks (single column boxes, result below).
+
+**Removed:** the journey's "Illustrative example" caption (copy, sync, markup, CSS). **Hero subtitle** is two lines
+(`copy/hero.js` `descriptionLines`): "Great teaching is out there. Finding it takes work." / "We find the best
+explanations and build a path around you." Sync joins any number of lines with `<br class="desktop-break">`.
+
+**Footer dwell (`footer.js`).** `RELEASE_DELAY` is replaced by `HOLD_MS = 1600`: after the last real (non-momentum)
+downward wheel event the band holds open, still hard-cutting every 175 ms (~9 more strips), then springs back with the
+existing spring. More downward input restarts the hold; upward input releases at once. A momentum tail never extends
+the hold, but if one opens the pull it still starts the clock. Once the pull passes `REVEAL_PULL` it eases
+(`OPEN_RATE` 7/s) to `OPEN_PULL = 290` px and stays there (`_pullTarget`), so wheel noise and tails cannot jitter it.
+Keyboard bump, reduced motion and touch are unchanged. Measured (Playwright, `notes/shots3/pull-hold-log.json`):
+4 mouse notches → open 2.0 s, spring starts 1601 ms after the last wheel event, 11 strips shown; a 1.6 s drag → open
+3.35 s, hold 1606 ms, 19 strips; an upward wheel during the hold starts the spring within ~35–60 ms.
+
+**Question-panel vignettes.** The four `assets/learning-*.svg` diagrams are deleted (and dropped from
+`provenance.json`). Each panel now has an HTML/CSS product vignette (`.qv` in `styles.css`, markup from
+`scripts/question-visuals.mjs`, words in `copy/landing.js` `questionVisuals`, written into the
+`<!-- question:visuals -->` markers by `sync-copy.mjs`): ChatGPT = chat answer vs. a ranked set of three resources with
+criterion chips and "Picked for you"; study = week strip with short sessions and the next session's reason and queue;
+method = one resource card with three filling bars, a combined score (the only orange→pink gradient) and a why line;
+course = module list with mastery rings, the current module expanded to its three picks. Each vignette is
+`role="img"` with an `aria-label` from copy; `app.js` toggles them via `data-question-visual` as before. Entrance:
+220 ms fade/translate, ~25 ms stagger, restarted by un-hiding; bars/rings fill in 300 ms; all off under reduced motion.
+Surfaces step `#29231f` → `#332c27` → `#3e3631` on the `#1f1a17` panel.
+
+**Verification (2026-12-15):** `npm run build`; `npm test` 38/38; `npm run test:landing` 15/15; `node --check` on
+changed JS; `git diff --check`. Playwright Chromium (`--use-gl=swiftshader`) at 1440×900 and 390×844: zero console
+errors or failed requests, no horizontal overflow at 390. Screenshots (before_/after_) in `/home/claude/notes/shots3/`;
+scripts in `/home/claude/notes/tools/` (`shoot3.py`, `pull3.py`, `tabs3.py`). Known, pre-existing: at 390 px "it."
+wraps onto its own line under "We’re fixing". Not checked: real GPUs, Safari/iOS, real trackpads, live Vercel deploy.
+
 ## Off-white re-skin and fast footer collage (2026-12-15, after Chris's preview review)
 
 Supersedes the palette/texture notes in the section below.

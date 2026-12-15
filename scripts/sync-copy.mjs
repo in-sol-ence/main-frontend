@@ -1,6 +1,7 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { descriptionLines } from '../copy/hero.js'
-import { problemCards, cta, journey } from '../copy/landing.js'
+import { problemCards, cta, journey, learningStrip, questionVisuals } from '../copy/landing.js'
+import { questionVisualsHtml } from './question-visuals.mjs'
 
 // copy/ holds all visitor-facing wording. The landing script is served straight
 // from dist/, so it reads this generated copy; never edit dist/copy/ in place.
@@ -48,8 +49,20 @@ const beats = [
 ]
 const journeyCopy = /(<!-- journey:copy -->)[\s\S]*?(<!-- \/journey:copy -->)/
 if (!journeyCopy.test(html)) throw new Error('Expected the journey copy markers')
-html = html.replace(journeyCopy, (_, before, after) => before + beats.join('') + `<p class="journey-caption">${escapeHtml(journey.caption)}</p>` + after)
+html = html.replace(journeyCopy, (_, before, after) => before + beats.join('') + after)
   .replace(/(<span data-journey-course>)[\s\S]*?(<\/span>)/, (_, before, after) => before + escapeHtml(journey.course) + after)
+
+// The strip under the hero: three criteria and the result.
+const strip = /<section class="learning-strip"[\s\S]*?<\/section>/
+if (!strip.test(html)) throw new Error('Expected the learning strip')
+html = html.replace(strip, () => `<section class="learning-strip" aria-label="${escapeAttr(learningStrip.label)}">`
+  + `<div class="strip-main"><p class="strip-label">${escapeHtml(learningStrip.label)}</p><ul class="strip-stages">${learningStrip.criteria.map(c => `<li>${escapeHtml(c)}</li>`).join('')}</ul></div>`
+  + `<div class="strip-end"><p class="strip-label">${escapeHtml(learningStrip.resultLabel)}</p><p class="strip-result">${escapeHtml(learningStrip.result)}</p></div></section>`)
+
+// Product vignettes beside the question panels.
+const visuals = /(<!-- question:visuals -->)[\s\S]*?(<!-- \/question:visuals -->)/
+if (!visuals.test(html)) throw new Error('Expected the question visual markers')
+html = html.replace(visuals, (_, before, after) => before + questionVisualsHtml(questionVisuals) + after)
 
 await writeFile(siteIndex, html)
 console.log('Synced copy/ to dist/copy/')

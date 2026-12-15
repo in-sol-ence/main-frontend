@@ -19,7 +19,14 @@ export const journey = {
     { say: 'Until the whole course is yours.', note: '' },
   ],
   course: 'Linear algebra',
-  caption: 'Illustrative example',
+}
+
+// The strip under the hero that closes the first screen.
+export const learningStrip = {
+  label: 'What we look for in good teaching',
+  criteria: ['Engagement.', 'Learning potential.', 'Time efficiency.'],
+  resultLabel: 'The result',
+  result: 'Better learning.',
 }
 
 export const problemCards = [
@@ -67,4 +74,74 @@ export const landing = {
   demoButton: 'Demo',
   contactButton: 'Contact us',
   contactEmail: 'sol.mahajan@utexas.edu',
+}
+
+// Product vignettes beside the four question panels (#institutions). Illustrative content from a linear algebra
+// course; `alt` is what a screen reader hears for each vignette.
+export const questionVisuals = {
+  chatgpt: {
+    alt: 'A chat answer gives one general explanation of vector projections. Beside it, Skatebored shows three resources for the same concept, a video, a worked example and practice questions, each checked for engagement, learning potential and time efficiency, with the video picked for you.',
+    chatLabel: 'A chat answer',
+    question: 'Explain vector projections',
+    answer: 'The projection of a onto b is the part of a that points along b. You find it with the dot product: proj_b a = (a·b / |b|²) b. It is used in physics, graphics and least squares.',
+    setLabel: 'Skatebored',
+    concept: 'Vector projections',
+    criteria: ['Engagement', 'Learning potential', 'Time efficiency'],
+    picked: 'Picked for you',
+    resources: [
+      {kind: 'Video', title: 'Projections, drawn step by step', meta: '9 min'},
+      {kind: 'Worked example', title: 'The shadow of a vector on a line', meta: '4 min read'},
+      {kind: 'Practice', title: 'Project (3, 4) onto (1, 0)', meta: '3 questions'},
+    ],
+  },
+  study: {
+    alt: 'A study week with short sessions on Monday, Wednesday and Thursday. The next session, on Friday, reviews projections because two of three projection questions were missed, with a worked example and two practice questions queued.',
+    week: 'This week',
+    days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    sessions: [
+      {day: 0, label: 'Vectors', minutes: '12 min'},
+      {day: 2, label: 'Dot product', minutes: '15 min'},
+      {day: 3, label: 'Projections', minutes: '10 min'},
+    ],
+    nextDay: 4,
+    nextLabel: 'Next session · Friday · 15 min',
+    nextTitle: 'Review projections',
+    why: 'You missed 2 of 3 projection questions on Thursday.',
+    queue: [
+      {kind: 'Worked example', title: 'The shadow of a vector on a line'},
+      {kind: 'Practice', title: 'Two projection questions'},
+    ],
+    then: 'Then: orthogonal vectors',
+  },
+  method: {
+    alt: 'One resource, a video called Dot products, visually, is scored on engagement, learning potential and time efficiency. The bars combine into one score, with a short reason it was chosen.',
+    label: 'Scoring a resource',
+    kind: 'Video',
+    title: 'Dot products, visually',
+    meta: '11 min · Linear algebra',
+    criteria: [
+      {name: 'Engagement', level: 0.84},
+      {name: 'Learning potential', level: 0.78},
+      {name: 'Time efficiency', level: 0.66},
+    ],
+    combinedLabel: 'Combined',
+    combined: '78',
+    why: 'Shows the picture before the formula, and is short enough to watch twice.',
+  },
+  course: {
+    alt: 'A linear algebra course as a list of modules with a mastery ring for each: vectors mastered, dot product in progress, then projections, matrices and linear maps. The current module shows its three picked resources.',
+    course: 'Linear algebra',
+    modules: [
+      {name: 'Vectors', state: 'Mastered', level: 1},
+      {name: 'Dot product', state: 'In progress', level: 0.6, current: true},
+      {name: 'Projections', state: 'Up next', level: 0.15},
+      {name: 'Matrices', state: 'Later', level: 0},
+      {name: 'Linear maps', state: 'Later', level: 0},
+    ],
+    picks: [
+      {kind: 'Video', title: 'Dot products, visually', meta: '11 min'},
+      {kind: 'Worked example', title: 'Angle between two vectors', meta: '5 min read'},
+      {kind: 'Practice', title: 'Is it perpendicular?', meta: '4 questions'},
+    ],
+  },
 }

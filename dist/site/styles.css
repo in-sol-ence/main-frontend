@@ -13,7 +13,10 @@
   /* Legacy names kept for the hero animation and journey; all map onto the system above. */
   --rust:var(--accent);--sunrise:var(--accent-bright);--cream:var(--bg);--paper:var(--surface);--peach:#f6dccb;
   --ember:#1f1a17;
-  --serif:'Libre Baskerville',Georgia,serif;--italic:Fraunces,Georgia,serif;--sans:Inter,system-ui,Arial,sans-serif;
+  --serif:'Libre Baskerville',Georgia,serif;--italic:Fraunces,Georgia,serif;
+  /* One refined book italic everywhere: text optical size, no soft or wonky (swash) forms. */
+  --italic-axes:'opsz' 48,'SOFT' 0,'WONK' 0;
+  --strip-h:132px;--sans:Inter,system-ui,Arial,sans-serif;
   --gutter:clamp(22px,4.4vw,64px);
 }
 *{box-sizing:border-box}
@@ -60,20 +63,32 @@ p{line-height:1.6}
 .header.scrolled .brand-lockup{width:150px;height:44px}
 
 /* Hero */
-.hero{position:relative;overflow-x:clip;min-height:700px;padding:168px max(var(--gutter),calc((100% - 1600px) / 2 + var(--gutter))) 40px}
+/* The hero and the learning strip together fill the first screen. */
+.hero{position:relative;overflow-x:clip;min-height:max(640px,calc(100svh - var(--strip-h)));padding:168px max(var(--gutter),calc((100% - 1600px) / 2 + var(--gutter))) 40px}
 /* No page-wide glow: the hero sits on the plain off-white. */
 .sunrise{display:none}
 .hero-copy{position:relative;z-index:2;width:50%;max-width:640px}
 .hero h1{margin:0 0 24px;font-family:var(--serif);font-weight:400;font-size:clamp(58px,6vw,88px);line-height:1;letter-spacing:-.045em;color:var(--ink)}
-.hero-emphasis{font-family:var(--italic);font-style:italic;font-weight:520;font-variation-settings:'SOFT' 100,'WONK' 1;font-size:1.32em;line-height:.8;letter-spacing:-.05em;color:var(--accent)}
+/* 1.1em brings Fraunces' x-height level with Libre Baskerville's; weight 400 matches its stems. */
+.hero-emphasis{font-family:var(--italic);font-style:italic;font-weight:400;font-variation-settings:var(--italic-axes);font-size:1.1em;line-height:0;letter-spacing:-.02em;color:var(--accent)}
 .hero p{margin:0 0 30px;font-size:18px;line-height:1.62;letter-spacing:-.2px;color:var(--ink-soft);max-width:34em}
 .actions{display:flex;flex-wrap:wrap;gap:12px}
 .hero-visual{position:absolute;z-index:1;width:675px;top:118px;left:calc(50% - 30px)}
 
+/* Learning strip: closes the first screen with what we judge teaching by. */
+.learning-strip{height:var(--strip-h);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:0 max(var(--gutter),calc((100% - 1600px) / 2 + var(--gutter)))}
+.strip-main{padding:20px 24px 24px 0}
+.strip-end{padding:20px 0 24px 24px;border-left:1px solid var(--line)}
+.strip-label{margin:0;font-size:12px;line-height:1.5;font-weight:500;font-variant-caps:all-small-caps;letter-spacing:.06em;color:var(--muted)}
+.strip-stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.strip-stages li,.strip-result{display:flex;align-items:center;justify-content:center;height:62px;margin:0;border:1px dashed #e3dcd3;border-radius:4px;font-family:var(--serif);font-size:clamp(18px,1.6vw,23px);line-height:1.2;letter-spacing:-.02em;color:var(--ink);text-align:center}
+.strip-result{margin-top:12px;color:var(--accent);border-color:rgba(200,77,24,.45)}
+
 /* Section headings: serif first line, Fraunces italic answer. */
 .section{position:relative;max-width:1600px;margin:0 auto;padding:100px var(--gutter) 0}
 h2{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(32px,3.3vw,48px);line-height:1.14;letter-spacing:-.035em;color:var(--ink)}
-h2 span{display:inline-block;margin-top:.08em;font-family:var(--italic);font-style:italic;font-weight:340;font-variation-settings:'SOFT' 100;font-size:1.08em;letter-spacing:-.03em;color:var(--ink-soft)}
+h2 span{display:inline-block;margin-top:.08em;font-family:var(--italic);font-style:italic;font-weight:360;font-variation-settings:var(--italic-axes);font-size:1.1em;letter-spacing:-.02em;color:var(--ink-soft)}
 
 /* Problem: three original line drawings on quiet surfaces. */
 .problem{padding-bottom:140px}
@@ -106,7 +121,95 @@ h2 span{display:inline-block;margin-top:.08em;font-family:var(--italic);font-sty
 .security-copy h2 span{color:var(--accent-bright)}
 .security-copy p{max-width:30em;margin:26px 0 34px;font-size:17px;line-height:1.65;color:rgba(246,242,238,.72)}
 .security-visual{min-width:0}
-.security-visual img{width:100%;border-radius:20px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08)}
+/* Question vignettes: small product views on the dark panel. Surfaces step up in lightness; orange marks what was
+   chosen; the gradient appears once, on the combined score. */
+.qv{--qv-1:#29231f;--qv-2:#332c27;--qv-3:#3e3631;--qv-line:rgba(243,238,233,.09);--qv-text:#f3eee9;--qv-text-2:rgba(243,238,233,.66);--qv-text-3:rgba(243,238,233,.44);
+  position:relative;padding:22px;border:1px solid var(--qv-line);border-radius:20px;background:var(--qv-1);color:var(--qv-text);font-family:var(--sans);font-size:13px;line-height:1.45;
+  box-shadow:0 40px 70px -40px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.04)}
+:where(.qv) :where(p,ol,ul){margin:0;padding:0;list-style:none}
+.qv-label{display:flex;align-items:center;gap:7px;margin-bottom:12px;font-size:11.5px;font-weight:500;letter-spacing:.01em;color:var(--qv-text-3)}
+.qv-label--brand{color:var(--qv-text-2)}
+.qv-label--brand svg{width:15px;height:15px;color:var(--accent-bright);fill:currentColor}
+.qv-icon{display:grid;place-items:center;flex-shrink:0;width:28px;height:28px;border-radius:8px;background:var(--qv-3);color:var(--qv-text-2)}
+.qv-icon svg{width:14px;height:14px}
+.qv-res-kind{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--qv-text-3)}
+.qv-why{font-size:12.5px;color:var(--qv-text-2)}
+/* Entrance when a tab opens: a short stagger (each piece 220ms, ~25ms apart). */
+.qv [style*="--i"]{animation:qv-in 220ms cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 25ms)}
+@keyframes qv-in{from{opacity:0;transform:translateY(6px)}}
+@keyframes qv-fill{from{transform:scaleX(0)}}
+@keyframes qv-ring{from{stroke-dasharray:0 100}}
+
+/* ChatGPT: one generic answer beside a ranked set. */
+.qv--chat{display:grid;grid-template-columns:minmax(0,.64fr) minmax(0,1.36fr);gap:14px;padding:18px}
+.qv-chat{padding:4px 4px 0}
+.qv-bubble{padding:11px 13px;border-radius:14px 14px 14px 4px;background:var(--qv-2);color:var(--qv-text-2);font-size:12.5px}
+.qv-bubble--me{width:fit-content;margin:0 0 10px auto;border-radius:14px 14px 4px 14px;background:var(--qv-3);color:var(--qv-text)}
+.qv-set{padding:14px;border:1px solid var(--qv-line);border-radius:14px;background:var(--qv-2)}
+.qv-concept{margin:-4px 0 12px;font-family:var(--serif);font-size:17px;letter-spacing:-.01em}
+.qv-list{display:grid;gap:8px}
+.qv-res{padding:10px 12px 11px;border:1px solid var(--qv-line);border-radius:12px;background:var(--qv-1)}
+.qv-res.is-picked{border-color:rgba(226,103,47,.55);background:linear-gradient(rgba(226,103,47,.07),rgba(226,103,47,.07)),var(--qv-1)}
+.qv-res.is-picked .qv-icon{background:var(--accent-bright);color:#fff}
+.qv-res .qv-icon{width:20px;height:20px;border-radius:6px}
+.qv-res .qv-icon svg{width:11px;height:11px}
+.qv-res-title{margin:5px 0 8px;font-size:13.5px;font-weight:500;color:var(--qv-text)}
+.qv-badge{margin-left:auto;padding:2px 8px;border-radius:999px;background:rgba(226,103,47,.16);color:#f08a58;font-size:10.5px;font-weight:550;white-space:nowrap}
+.qv-chips{display:flex;flex-wrap:wrap;gap:3px}
+.qv-chips span{display:inline-flex;align-items:center;gap:3px;padding:1px 6px 1px 4px;border:1px solid var(--qv-line);border-radius:999px;font-size:10px;color:var(--qv-text-2);white-space:nowrap}
+.qv-check{width:9px;height:9px;color:var(--accent-bright)}
+
+/* Study habits: a week of short sessions and what comes next. */
+.qv-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.qv-day{display:flex;flex-direction:column;gap:6px;min-height:104px;padding:8px 6px;border-radius:10px;background:var(--qv-2)}
+.qv-day-name{font-size:11px;color:var(--qv-text-3)}
+.qv-session{display:flex;flex-direction:column;gap:2px;padding:6px 6px 7px;border-left:2px solid var(--accent-bright);border-radius:3px 6px 6px 3px;background:rgba(226,103,47,.14);font-size:10.5px;color:var(--qv-text-2)}
+.qv-session b{font-weight:550;font-size:11px;line-height:1.25;color:var(--qv-text)}
+.qv-day.is-next{background:var(--qv-3)}
+.qv-day.is-next .qv-day-name{color:var(--qv-text)}
+.qv-session--next{flex:1;border:1px dashed rgba(226,103,47,.6);background:none}
+.qv-next{margin-top:14px;padding:16px;border:1px solid var(--qv-line);border-radius:14px;background:var(--qv-2)}
+.qv-next-label{font-size:11.5px;font-weight:500;color:#f08a58}
+.qv-next-title{margin:4px 0 2px;font-family:var(--serif);font-size:19px;letter-spacing:-.01em}
+.qv-queue{display:grid;gap:6px;margin:14px 0 12px}
+.qv-queue li{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;background:var(--qv-1);font-size:13px}
+.qv-queue small{display:block;font-size:11px;color:var(--qv-text-3)}
+.qv-then{font-size:11.5px;color:var(--qv-text-3)}
+
+/* Choosing a resource: one card, three criteria, one combined score. */
+.qv-card{padding:14px 14px 16px;border:1px solid var(--qv-line);border-radius:14px;background:var(--qv-2)}
+.qv-thumb{position:relative;display:grid;place-items:center;aspect-ratio:16/5;margin-bottom:12px;border-radius:10px;overflow:hidden;
+  background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/22px 22px,#171310}
+.qv-thumb-eq{font-family:var(--serif);font-size:19px;color:rgba(243,238,233,.78)}
+.qv-play{position:absolute;right:12px;bottom:12px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgba(243,238,233,.92);color:#1f1a17}
+.qv-play svg{width:14px;height:14px}
+.qv-card-title{margin:2px 0 14px;font-size:15px;font-weight:500}
+.qv-bars{display:grid;gap:10px}
+.qv-bars li{display:grid;grid-template-columns:128px 1fr;align-items:center;gap:12px;font-size:12.5px;color:var(--qv-text-2)}
+.qv-bar{display:block;height:6px;border-radius:99px;background:rgba(243,238,233,.08);overflow:hidden}
+.qv-bar i{display:block;height:100%;width:calc(var(--level) * 100%);border-radius:inherit;background:var(--accent-bright);transform-origin:left;animation:qv-fill 300ms cubic-bezier(.2,.7,.2,1) both;animation-delay:120ms}
+.qv-combined{display:grid;grid-template-columns:128px 1fr auto;align-items:center;gap:12px;margin:16px 0 12px;padding-top:14px;border-top:1px solid var(--qv-line);font-size:12.5px;font-weight:500}
+.qv-bar--total{height:8px}
+.qv-bar--total i{background:linear-gradient(90deg,#e06a22,#d94b38 55%,#cc3a68)}
+.qv-combined b{font-size:22px;font-weight:550;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+/* Course: modules with mastery rings; the current one opens to its picks. */
+.qv-modules{display:grid;gap:4px}
+.qv-module{border:1px solid transparent;border-radius:12px}
+.qv-module-row{display:flex;align-items:center;gap:12px;padding:9px 10px}
+.qv-module-name{font-size:14px;font-weight:500}
+.qv-module-state{margin-left:auto;font-size:11.5px;color:var(--qv-text-3)}
+.qv-module.is-current{border-color:var(--qv-line);background:var(--qv-2)}
+.qv-module.is-current .qv-module-state{color:#f08a58}
+.qv-module:not(.is-current):not(.is-done) .qv-module-name{color:var(--qv-text-2)}
+.qv-ring{width:26px;height:26px;flex-shrink:0;transform:rotate(-90deg)}
+.qv-ring circle{fill:none;stroke:rgba(243,238,233,.12);stroke-width:3.4}
+.qv-ring .qv-ring-fill{stroke:var(--accent-bright);stroke-linecap:round;stroke-dasharray:var(--level) 100;animation:qv-ring 300ms cubic-bezier(.2,.7,.2,1) both;animation-delay:100ms}
+.qv-module.is-done .qv-ring circle:first-child{fill:rgba(226,103,47,.2)}
+.qv-picks{display:grid;gap:6px;padding:0 10px 10px 48px}
+.qv-picks li{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:10px;background:var(--qv-1);font-size:13px}
+.qv-picks li span:not(.qv-icon){min-width:0;flex:1}
+.qv-picks small{font-size:11px;color:var(--qv-text-3);white-space:nowrap}
 
 /* Hero story: cursor-led ranking of real resources. */
 .hero-story{aspect-ratio:675/550}
@@ -130,7 +233,7 @@ h2 span{display:inline-block;margin-top:.08em;font-family:var(--italic);font-sty
 .selected-resource .resource-selection{opacity:1}
 .review-outline{position:absolute;inset:0;border:2px solid var(--sunrise);border-radius:3px;opacity:0;pointer-events:none}
 .ranking-caption{position:absolute;left:85px;bottom:7px;width:500px;text-align:center;pointer-events:none}
-.ranking-caption strong{font-family:var(--italic);font-style:italic;font-size:22px;line-height:1.2;font-weight:380;letter-spacing:-.4px;color:var(--ink-soft)}
+.ranking-caption strong{font-family:var(--italic);font-style:italic;font-variation-settings:var(--italic-axes);font-size:22px;line-height:1.2;font-weight:380;letter-spacing:-.4px;color:var(--ink-soft)}
 .ranking-quality strong{color:var(--rust)}
 .ranking-popularity{opacity:0}
 .sorting-agent{position:absolute;left:0;top:0;z-index:100;opacity:0;pointer-events:none;transform-origin:0 0}
@@ -198,6 +301,12 @@ h2 span{display:inline-block;margin-top:.08em;font-family:var(--italic);font-sty
   .desktop-break{display:none}
   .hero .button{min-height:46px;padding:11px 20px;font-size:15px}
   .hero-visual{position:relative;left:auto;top:auto;width:calc(100% + 24px);max-width:620px;margin:26px -12px 0}
+  .learning-strip{height:auto;grid-template-columns:1fr;padding:0 22px}
+  .strip-main{padding:20px 0 18px}
+  .strip-stages{grid-template-columns:1fr;gap:8px;margin-top:10px}
+  .strip-stages li,.strip-result{height:48px;font-size:18px}
+  .strip-end{padding:0 0 22px;border-left:0}
+  .strip-result{margin-top:10px}
   .section{padding:84px 22px 0}
   .problem{padding-bottom:90px}
   .problem h2{margin-bottom:32px}
@@ -211,5 +320,14 @@ h2 span{display:inline-block;margin-top:.08em;font-family:var(--italic);font-sty
   .security-copy{min-height:360px}
   .security-copy h2{font-size:34px}
   .security-copy p{font-size:15.5px;margin:20px 0 26px}
+  .qv{padding:14px;border-radius:16px}
+  .qv--chat{grid-template-columns:1fr;gap:12px}
+  .qv-set{padding:12px}
+  .qv-day{min-height:78px;padding:7px 4px}
+  .qv-session{padding:5px 4px}
+  .qv-session b{display:none}
+  .qv-bars li,.qv-combined{grid-template-columns:104px 1fr}
+  .qv-combined{grid-template-columns:104px 1fr auto}
+  .qv-picks{padding-left:10px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

@@ -14,30 +14,6 @@
     "origin": "Skateboard portion of the same user-supplied logo",
     "color": "#211915 on #fafaf8"
   },
-  "learning-loop.svg": {
-    "origin": "Original authored SVG, Skatebored",
-    "intent": "Resources are evaluated for engagement, learning potential, and time efficiency. One strong explanation is selected.",
-    "source": ".work/artiststeal/build-question-graphics.py",
-    "recolor": "2026-12-15: recolored to the sunrise palette (ink #2a1d16 card, peach/apricot/sunrise accents); geometry unchanged."
-  },
-  "learning-gaps.svg": {
-    "origin": "Original authored SVG, Skatebored",
-    "intent": "A winding search through many resources contrasts with a direct route through three selected explanations.",
-    "source": ".work/artiststeal/build-question-graphics.py",
-    "recolor": "2026-12-15: recolored to the sunrise palette (ink #2a1d16 card, peach/apricot/sunrise accents); geometry unchanged."
-  },
-  "learning-method.svg": {
-    "origin": "Original authored SVG, Skatebored",
-    "intent": "Educational resources are scored on engagement, learning potential, and time efficiency, then assembled into a coherent course.",
-    "source": ".work/artiststeal/build-question-graphics.py",
-    "recolor": "2026-12-15: recolored to the sunrise palette (ink #2a1d16 card, peach/apricot/sunrise accents); geometry unchanged."
-  },
-  "learning-course.svg": {
-    "origin": "Original authored SVG, Skatebored",
-    "intent": "Selected explanations connect foundations, core ideas, examples, and practice toward a learning goal.",
-    "source": ".work/artiststeal/build-question-graphics.py",
-    "recolor": "2026-12-15: recolored to the sunrise palette (ink #2a1d16 card, peach/apricot/sunrise accents); geometry unchanged."
-  },
   "LibreBaskerville.ttf": {
     "origin": "https://github.com/google/fonts/blob/main/ofl/librebaskerville/LibreBaskerville%5Bwght%5D.ttf",
     "license": "SIL Open Font License; see LibreBaskerville-LICENSE.txt",
@@ -46,11 +22,11 @@
   "Fraunces-Roman.ttf": {
     "origin": "https://github.com/google/fonts/blob/main/ofl/fraunces/Fraunces%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf",
     "license": "SIL Open Font License; see Fraunces-LICENSE.txt",
-    "intent": "Only fixing: rounded vintage serif, weight650 SOFT80 WONK1"
+    "intent": "Roman labels in the 3D journey (#curriculum)"
   },
   "Fraunces-Italic.ttf": {
     "origin": "https://github.com/google/fonts/blob/main/ofl/fraunces/Fraunces-Italic%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf",
     "license": "SIL Open Font License; see Fraunces-LICENSE.txt",
-    "intent": "Only fixing: rounded vintage italic serif, weight550 SOFT80 WONK1"
+    "intent": "Italic accent lines (hero 'fixing', section second lines, journey narration), set with opsz 48, SOFT 0, WONK 0 for a refined book italic"
   }
 }

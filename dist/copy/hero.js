@@ -187,6 +187,5 @@ export const resources = [
 
 export const descriptionLines = [
   'Great teaching is out there. Finding it takes work.',
-  'We’re building an engine that finds the best explanations',
-  'and brings them together into a learning path built around you.',
+  'We find the best explanations and build a path around you.',
 ];

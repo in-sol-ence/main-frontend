@@ -17,7 +17,9 @@ export const MAX_PULL = 380;           // rubber-band asymptote
 export const BAND_HEIGHT = SLIVER + MAX_PULL;
 export const SCROLL_RATE = 7.5;        // 1/s exponential glide: a 500px flick rests (<0.5px) after ~0.9s
 export const PULL_RATE = 16;           // 1/s: how quickly the visible pull follows the finger
-export const RELEASE_DELAY = 120;      // ms of wheel silence before springing back
+export const HOLD_MS = 1600;           // ms the band stays open after the last wheel input, still cycling (~9 cuts)
+export const OPEN_PULL = 290;          // px: once revealed, the pull eases to this comfortable open height
+export const OPEN_RATE = 7;            // 1/s: how quickly a revealed pull eases to OPEN_PULL (~0.4s)
 export const SPRING = {stiffness: 320, damping: 29, mass: 1}; // zeta ~0.81: back in ~0.24s, ~1.3% overshoot
 export const KEY_KICK = 2000;          // px/s impulse for End/PageDown at the end (~45px bump)
 export const BAND_PARALLAX = 0.5;      // 0 = band fixed to the viewport, 1 = band glued to the wordmark
@@ -28,6 +30,11 @@ export const REVEAL_PULL = 40;         // px of pull before the band counts as r
 export function rubberBand(raw, max = MAX_PULL) {
   if (!(raw > 0)) return 0;
   return (raw * max) / (raw + max);
+}
+
+/** Where the visible pull heads: the finger's rubber band until the band is revealed, then the steady open height. */
+export function _pullTarget(rawPull, revealed, open = OPEN_PULL) {
+  return revealed ? open : rubberBand(rawPull);
 }
 
 /** Inverse of rubberBand, used to resume a pull from where a spring currently is. */
@@ -196,7 +203,7 @@ function _createSmoothScroll(win, root, band) {
   let max = 0, sliverDocTop = 0, vh = win.innerHeight;
   let current = win.scrollY, target = current, lastSet = current;
   let raf = 0, lastFrame = 0, stopped = false;
-  let mode = 'idle', rawPull = 0, pull = 0, pullV = 0, releaseTimer = 0;
+  let mode = 'idle', rawPull = 0, pull = 0, pullV = 0, releaseTimer = 0, revealed = false;
   let cycleStart = -1, cycleBase = 0;   // timed collage cycling while a pull is held
   let movers = [], lockMomentum = false;
 
@@ -255,17 +262,17 @@ function _createSmoothScroll(win, root, band) {
   }
 
   function release() {
-    clearTimeout(releaseTimer);
+    clearTimeout(releaseTimer); releaseTimer = 0;
     if (mode !== 'pulling') return;
     mode = 'spring';
     cycleStart = -1; // the spring-back holds the current strip
-    rawPull = 0;
+    rawPull = 0; revealed = false;
     lockMomentum = true;
     kick();
   }
 
   function settle() {
-    mode = 'idle'; pull = 0; pullV = 0; rawPull = 0;
+    mode = 'idle'; pull = 0; pullV = 0; rawPull = 0; revealed = false;
     applyPull();
     setMovers(false);
   }
@@ -281,7 +288,9 @@ function _createSmoothScroll(win, root, band) {
       lastSet = win.scrollY;
     }
     if (mode === 'pulling') {
-      const next = dampTo(pull, rubberBand(rawPull), PULL_RATE, dt);
+      if (pull > REVEAL_PULL) revealed = true;
+      // Revealed: ease to the open height and stay there, so wheel noise and momentum tails cannot jitter it.
+      const next = dampTo(pull, _pullTarget(rawPull, revealed), revealed ? OPEN_RATE : PULL_RATE, dt);
       pullV = (next - pull) / dt;
       pull = next;
       cycle(now);
@@ -316,14 +325,17 @@ function _createSmoothScroll(win, root, band) {
     }
 
     const atEnd = target >= max - 0.5 && current >= max - 1.5;
+    if (mode === 'pulling' && dy < 0) { release(); lockMomentum = false; kick(); return; } // scrolling up lets go at once
     if (mode === 'pulling' || (dy > 0 && (atEnd || (mode === 'spring' && pull > 0)))) {
       if (mode === 'spring') rawPull = rubberBandInverse(Math.max(0, pull));
       beginPull('pulling');
       rawPull += dy;
       if (rawPull < 0) { target = Math.max(0, target + rawPull); rawPull = 0; }
-      if (!tail) {
+      if (!tail || !releaseTimer) {
+        // Hold open, still cycling, for HOLD_MS after the last real input; more downward input extends the hold.
+        // Momentum tails never extend it, but one that opens the pull still starts the clock.
         clearTimeout(releaseTimer);
-        releaseTimer = win.setTimeout(release, RELEASE_DELAY);
+        releaseTimer = win.setTimeout(release, HOLD_MS);
       }
     } else {
       target = Math.min(max, Math.max(0, target + dy));
@@ -407,7 +419,7 @@ function _createSmoothScroll(win, root, band) {
       stopped = false;
       current = target = lastSet = win.scrollY;
     },
-    state: () => ({scroll: current, target, max, pull, mode, collage: band.active, stopped}),
+    state: () => ({scroll: current, target, max, pull, mode, revealed, collage: band.active, stopped}),
     destroy() {
       win.removeEventListener('wheel', onWheel, wheelOpts);
       win.removeEventListener('scroll', onScroll);

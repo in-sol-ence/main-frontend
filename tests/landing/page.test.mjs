@@ -2,7 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, existsSync} from 'node:fs';
 import {parseHTML} from 'linkedom';
-import {cta, journey} from '../../copy/landing.js';
+import {cta, journey, learningStrip, questionVisuals} from '../../copy/landing.js';
+import {descriptionLines} from '../../copy/hero.js';
 
 const site = new URL('../../dist/site/', import.meta.url);
 const html = readFileSync(new URL('index.html', site), 'utf8');
@@ -10,8 +11,8 @@ const {document} = parseHTML(html);
 
 test('the page keeps only the planned sections, in order', () => {
   const ids = [...document.querySelectorAll('main > section')].map(s => s.id || s.className);
-  assert.deepEqual(ids, ['hero', 'why', 'curriculum', 'institutions']);
-  for (const gone of ['#demo', '#approach', '#questions', '.learning-strip', '.comparison', '.faq-list', '[data-mind-map]', '.signature-footer'])
+  assert.deepEqual(ids, ['hero', 'learning-strip', 'why', 'curriculum', 'institutions']);
+  for (const gone of ['#demo', '#approach', '#questions', '.comparison', '.faq-list', '[data-mind-map]', '.signature-footer'])
     assert.equal(document.querySelector(gone), null, `${gone} was removed`);
 });
 
@@ -43,6 +44,41 @@ test('the journey narration is published from copy', () => {
   assert.deepEqual(says, journey.beats.map(b => b.say));
   assert.equal(section.querySelector('[data-journey-course]').textContent, journey.course);
   assert.ok(journey.beats.some(b => /knowledge tracing/i.test(b.note)), 'the knowledge tracing point is kept');
+  assert.equal(section.querySelector('.journey-caption'), null, 'no "Illustrative example" caption');
+  assert.ok(!('caption' in journey));
+  assert.ok(!html.includes('Illustrative example'));
+});
+
+test('the learning strip follows the hero and is published from copy', () => {
+  const strip = document.querySelector('.hero + .learning-strip');
+  assert.ok(strip, 'the strip sits directly after the hero');
+  assert.equal(strip.getAttribute('aria-label'), learningStrip.label);
+  const labels = [...strip.querySelectorAll('.strip-label')].map(p => p.textContent);
+  assert.deepEqual(labels, [learningStrip.label, learningStrip.resultLabel]);
+  assert.deepEqual([...strip.querySelectorAll('.strip-stages li')].map(li => li.textContent), learningStrip.criteria);
+  assert.equal(strip.querySelector('.strip-result').textContent, learningStrip.result);
+  const css = readFileSync(new URL('styles.css', site), 'utf8');
+  assert.match(css, /\.hero\{[^}]*min-height:max\(640px,calc\(100svh - var\(--strip-h\)\)\)/, 'hero + strip fill the first screen');
+  assert.match(css, /\.learning-strip\{height:var\(--strip-h\)/);
+});
+
+test('the hero subtitle is two lines, the second no longer than the first + 15%', () => {
+  assert.equal(descriptionLines.length, 2);
+  assert.ok(descriptionLines[1].length <= descriptionLines[0].length * 1.15);
+  const p = document.querySelector('.hero-copy p');
+  assert.equal(p.querySelectorAll('br.desktop-break').length, 1);
+  assert.equal(p.textContent.replace(/\s+/g, ' ').trim(), descriptionLines.join(' '));
+});
+
+test('every Fraunces italic uses the same tamed axes (no WONK or SOFT swashes)', () => {
+  const css = readFileSync(new URL('styles.css', site), 'utf8');
+  const journeyCss = readFileSync(new URL('journey.css', site), 'utf8');
+  assert.match(css, /--italic-axes:'opsz' 48,'SOFT' 0,'WONK' 0/);
+  for (const sel of ['.hero-emphasis', 'h2 span', '.ranking-caption strong'])
+    assert.match(css, new RegExp(sel.replace('.', '\\.') + "\\{[^}]*font-variation-settings:var\\(--italic-axes\\)"), sel);
+  for (const sel of ['.journey-beat h2', '.journey-say'])
+    assert.match(journeyCss, new RegExp(sel.replace(/\./g, '\\.') + "\\{[^}]*font-variation-settings:var\\(--italic-axes"), sel);
+  for (const text of [css, journeyCss]) assert.ok(!/'SOFT' 100|'WONK' 1/.test(text));
 });
 
 test('three.js is vendored locally and nothing loads from a CDN', () => {
@@ -55,7 +91,7 @@ test('three.js is vendored locally and nothing loads from a CDN', () => {
 });
 
 test('the old lavender and cyan tokens are gone', () => {
-  for (const file of ['styles.css', 'journey.css', 'hero-animation.js', 'assets/learning-loop.svg', 'assets/learning-gaps.svg', 'assets/learning-method.svg', 'assets/learning-course.svg']) {
+  for (const file of ['styles.css', 'journey.css', 'hero-animation.js']) {
     const text = readFileSync(new URL(file, site), 'utf8').toLowerCase();
     for (const old of ['#beb2fb', '#ddd8fa', '#a0d7dc', '#8062a8', '#a8e2e4', '#d5c3fa', '#29251f', 'lavender', 'cyan'])
       assert.ok(!text.includes(old), `${file} still uses ${old}`);
@@ -84,4 +120,28 @@ test('the page is off-white with orange as an accent, and the gradient is only o
   assert.ok(!/\.sf-wordmark[^{]*\{[^}]*gradient/.test(footerCss), 'the footer wordmark has no gradient');
   assert.ok(!/brand-lockup[^{]*\{[^}]*gradient/.test(css), 'the header wordmark stays a solid colour');
   assert.match(css, /\.hero-emphasis\{[^}]*color:var\(--accent\)\}/, 'the italic "fixing" is solid orange');
+});
+
+test('each question panel has its own product vignette, published from copy', () => {
+  const panels = [...document.querySelectorAll('.question-panel')].map(p => p.id);
+  const visuals = [...document.querySelectorAll('.security-visual [data-question-visual]')];
+  assert.deepEqual(visuals.map(v => v.dataset.questionVisual), panels);
+  assert.ok(visuals.every(v => v.classList.contains('qv') && v.getAttribute('role') === 'img'));
+  assert.deepEqual(visuals.map(v => v.hasAttribute('hidden')), [false, true, true, true], 'only the first is shown');
+  for (const [key, copy] of Object.entries(questionVisuals))
+    assert.equal(document.querySelector(`[data-question-visual="panel-${key}"]`).getAttribute('aria-label'), copy.alt);
+  assert.equal(document.querySelector('.security-visual img'), null, 'the old SVG diagrams are gone');
+  for (const name of ['loop', 'gaps', 'method', 'course']) assert.ok(!existsSync(new URL(`assets/learning-${name}.svg`, site)));
+  const chat = document.querySelector('.qv--chat');
+  assert.equal(chat.querySelectorAll('.qv-res').length, 3);
+  assert.equal(chat.querySelectorAll('.qv-res.is-picked').length, 1);
+  assert.deepEqual([...chat.querySelectorAll('.qv-res')[0].querySelectorAll('.qv-chips span')].map(s => s.textContent), questionVisuals.chatgpt.criteria);
+  assert.ok(document.querySelector('.qv--study .qv-why').textContent.includes(questionVisuals.study.why));
+  assert.equal(document.querySelectorAll('.qv--method .qv-bars li').length, 3);
+  assert.equal(document.querySelectorAll('.qv--course .qv-module').length, questionVisuals.course.modules.length);
+  assert.equal(document.querySelectorAll('.qv--course .is-current .qv-picks li').length, questionVisuals.course.picks.length);
+  const css = readFileSync(new URL('styles.css', site), 'utf8');
+  const qvCss = css.slice(css.indexOf('/* Question vignettes'));
+  assert.equal((qvCss.match(/#e06a22/g) || []).length, 1, 'the orange-to-pink gradient is used once');
+  assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\*,\*::before,\*::after\{animation:none!important/);
 });
