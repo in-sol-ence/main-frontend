@@ -86,7 +86,11 @@ function _scene(THREE, root, { reduced, stepLis, meterFill, meterVal, getTarget 
   catch { root.classList.add('is-failed'); return; }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
   renderer.setClearColor(0x000000, 0);
-  const C = { sunrise:new THREE.Color('#e99362'), cream:new THREE.Color('#fcecdf'), rust:new THREE.Color('#8f3c20') };
+  // Custom shaders write their colour straight out (no sRGB encode), so their uniforms carry sRGB values as-is:
+  // that keeps the route, rings and nodes the same orange as the page's CSS accent.
+  const _shaderColor = hex => new THREE.Color(hex).convertLinearToSRGB();
+  const C = { sunrise:new THREE.Color('#e2672f'), cream:new THREE.Color('#faf8f5'), rust:new THREE.Color('#c84d18') };
+  const SC = { sunrise:_shaderColor('#e2672f'), rust:_shaderColor('#c84d18') };
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(C.cream, 14, 42);
   const camera = new THREE.PerspectiveCamera(38, 1, .1, 200);
@@ -95,7 +99,7 @@ function _scene(THREE, root, { reduced, stepLis, meterFill, meterVal, getTarget 
   const hills = [...MAIN, ...PRE].map(n => new THREE.Vector3(n.pos[0], n.pos[2], MAIN.includes(n) ? 1 : .6));
   const groundMat = new THREE.ShaderMaterial({
     transparent:true, depthWrite:false,
-    uniforms:{ uHills:{value:hills}, uLine:{value:C.sunrise}, uLit:{value:0} },
+    uniforms:{ uHills:{value:hills}, uLine:{value:_shaderColor('#b3a99f')}, uLit:{value:0} },
     vertexShader:`varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader:`
       uniform vec3 uHills[${hills.length}]; uniform vec3 uLine; uniform float uLit; varying vec3 vW;
@@ -118,8 +122,8 @@ function _scene(THREE, root, { reduced, stepLis, meterFill, meterVal, getTarget 
   const glow = (() => {
     const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
     const r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-    r.addColorStop(0, 'rgba(255,236,214,1)'); r.addColorStop(.18, 'rgba(243,179,137,.75)');
-    r.addColorStop(.45, 'rgba(233,147,98,.22)'); r.addColorStop(1, 'rgba(233,147,98,0)');
+    r.addColorStop(0, 'rgba(255,241,232,1)'); r.addColorStop(.18, 'rgba(240,150,105,.55)');
+    r.addColorStop(.45, 'rgba(226,103,47,.16)'); r.addColorStop(1, 'rgba(226,103,47,0)');
     g.fillStyle = r; g.fillRect(0, 0, 256, 256);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
@@ -144,19 +148,19 @@ function _scene(THREE, root, { reduced, stepLis, meterFill, meterVal, getTarget 
     const size = isMain ? .42 : .26;
     const core = new THREE.Mesh(new THREE.SphereGeometry(size, 48, 32), new THREE.ShaderMaterial({
       transparent:true,
-      uniforms:{ uLit:{value:0}, uActive:{value:0}, uFade:{value:1}, uDim:{value:new THREE.Color('#f0c6a6')}, uHot:{value:C.sunrise.clone()}, uRim:{value:isMain ? C.rust.clone() : new THREE.Color('#b06a46')} },
+      uniforms:{ uLit:{value:0}, uActive:{value:0}, uFade:{value:1}, uDim:{value:_shaderColor('#ebe5de')}, uHot:{value:SC.sunrise.clone()}, uRim:{value:isMain ? SC.rust.clone() : _shaderColor('#a69c93')} },
       vertexShader:coreVS, fragmentShader:coreFS }));
     g.add(core);
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map:glow, transparent:true, depthWrite:false, opacity:0, fog:true }));
     g.add(halo);
     const ringMat = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, side:THREE.DoubleSide,
-      uniforms:{ uFill:{value:0}, uShow:{value:0}, uTrack:{value:new THREE.Color('#d9a789')}, uCol:{value:C.rust.clone()} },
+      uniforms:{ uFill:{value:0}, uShow:{value:0}, uTrack:{value:_shaderColor('#e3dcd4')}, uCol:{value:SC.sunrise.clone()} },
       vertexShader:ringVS, fragmentShader:ringFS });
     const ring = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), ringMat);
     ring.scale.setScalar(size * 3.6); g.add(ring);
-    const stemMat = new THREE.LineBasicMaterial({ color:'#c98763', transparent:true, opacity:.35 });
+    const stemMat = new THREE.LineBasicMaterial({ color:'#c4bab0', transparent:true, opacity:.35 });
     g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -size, 0), new THREE.Vector3(0, -1.6 - def.pos[1], 0)]), stemMat));
-    const footMat = new THREE.MeshBasicMaterial({ color:'#c98763', transparent:true, opacity:.35, depthWrite:false });
+    const footMat = new THREE.MeshBasicMaterial({ color:'#c4bab0', transparent:true, opacity:.35, depthWrite:false });
     const foot = new THREE.Mesh(new THREE.RingGeometry(size * .9, size * 1.05, 48), footMat);
     foot.rotation.x = -Math.PI / 2; foot.position.y = -1.6 - def.pos[1] + .01; g.add(foot);
     const lbl = document.createElement('div'); lbl.className = 'journey-label' + (isMain ? '' : ' is-pre');
@@ -169,7 +173,7 @@ function _scene(THREE, root, { reduced, stepLis, meterFill, meterVal, getTarget 
 
   const route = new THREE.CatmullRomCurve3(MAIN.map(d => new THREE.Vector3(...d.pos)), false, 'centripetal', .5);
   const routeMat = new THREE.ShaderMaterial({ transparent:true, depthWrite:false,
-    uniforms:{ uProg:{value:0}, uShow:{value:0}, uDone:{value:C.rust}, uAhead:{value:new THREE.Color('#e1a582')}, uHead:{value:C.sunrise} },
+    uniforms:{ uProg:{value:0}, uShow:{value:0}, uDone:{value:SC.sunrise}, uAhead:{value:_shaderColor('#bfb5ab')}, uHead:{value:_shaderColor('#f39a6b')} },
     vertexShader:ringVS,
     fragmentShader:`uniform float uProg; uniform float uShow; uniform vec3 uDone; uniform vec3 uAhead; uniform vec3 uHead; varying vec2 vUv;
       void main(){ float x=vUv.x; float done=step(x,uProg); float dash=step(.45,fract(x*90.));
@@ -184,7 +188,7 @@ function _scene(THREE, root, { reduced, stepLis, meterFill, meterVal, getTarget 
     const a = new THREE.Vector3(...d.pos), b = new THREE.Vector3(...nodes.get(d.to).def.pos);
     const mid = a.clone().lerp(b, .5); mid.y += .9;
     const mat = new THREE.ShaderMaterial({ transparent:true, depthWrite:false,
-      uniforms:{ uShow:{value:0}, uCol:{value:new THREE.Color('#c77a52')} }, vertexShader:ringVS,
+      uniforms:{ uShow:{value:0}, uCol:{value:_shaderColor('#b5aba2')} }, vertexShader:ringVS,
       fragmentShader:`uniform float uShow; uniform vec3 uCol; varying vec2 vUv; void main(){ float a=step(vUv.x,uShow)*.55*(.5+.5*step(.5,fract(vUv.x*40.))); if(a<.01) discard; gl_FragColor=vec4(uCol,a);}` });
     scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, mid, b), 80, .016, 6, false), mat));
     return mat;
@@ -200,7 +204,7 @@ function _scene(THREE, root, { reduced, stepLis, meterFill, meterVal, getTarget 
       labelsEl.appendChild(el);
       const side = i % 2 === 0 ? 1 : -1;
       const off = new THREE.Vector3(side * (1.6 + k * .3), k === 0 ? .95 : -.75, k === 0 ? .8 : 1.1);
-      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), off]), new THREE.LineBasicMaterial({ color:'#b3603a', transparent:true, opacity:0 }));
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), off]), new THREE.LineBasicMaterial({ color:'#b5aba2', transparent:true, opacity:0 }));
       n.g.add(line);
       n.chips.push({ el, off, line, k, side, vis:0, w:0 });
     });
@@ -209,7 +213,7 @@ function _scene(THREE, root, { reduced, stepLis, meterFill, meterVal, getTarget 
   const moteN = 240, mp = new Float32Array(moteN * 3);
   for (let i = 0; i < moteN; i++){ mp[i*3] = (Math.random() - .5) * 30; mp[i*3+1] = Math.random() * 9 - 1.2; mp[i*3+2] = Math.random() * -34 + 6; }
   const motesGeo = new THREE.BufferGeometry(); motesGeo.setAttribute('position', new THREE.BufferAttribute(mp, 3));
-  const motes = new THREE.Points(motesGeo, new THREE.PointsMaterial({ color:'#e99362', map:glow, size:.16, transparent:true, opacity:.55, depthWrite:false }));
+  const motes = new THREE.Points(motesGeo, new THREE.PointsMaterial({ color:'#e2672f', map:glow, size:.16, transparent:true, opacity:.3, depthWrite:false }));
   scene.add(motes);
 
   // Camera path.

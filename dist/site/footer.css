@@ -1,11 +1,10 @@
-/* Skatebored footer (rendered by footer.js into #site-footer). Palette "sunrise". */
+/* Skatebored footer (rendered by footer.js into #site-footer). Off-white base, ink wordmark, orange accent. */
 .site-footer {
-  --sf-peach: #f2c29d;
-  --sf-apricot: #f3b389;
-  --sf-orange: #e99362;
-  --sf-cream: #fcecdf;
-  --sf-rust: #8f3c20;
-  --sf-ink: #2a1d16;
+  --sf-bg: #faf8f5;
+  --sf-line: #ebe5de;
+  --sf-accent: #c84d18;
+  --sf-ink: #1f1a17;
+  --sf-soft: #5d554f;
   --sf-sliver: 20px;
   --sf-band: 400px;
   --sf-pad-x: clamp(20px, 4vw, 56px);
@@ -22,31 +21,12 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: var(--sf-cream);
+  background: var(--sf-bg);
   padding: clamp(44px, 6vw, 88px) var(--sf-pad-x) clamp(6px, 0.8vw, 12px);
 }
 
-/* Sunrise glow (soft radial blobs) + film grain. Static: painted once. */
-.sf-glow { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.sf-glow::before {
-  content: "";
-  position: absolute;
-  inset: -10% -5% -25%;
-  background:
-    radial-gradient(42% 60% at 12% 100%, rgb(233 147 98 / 0.55), transparent 72%),
-    radial-gradient(38% 55% at 50% 108%, rgb(243 179 137 / 0.75), transparent 70%),
-    radial-gradient(40% 58% at 90% 96%, rgb(242 194 157 / 0.85), transparent 72%),
-    radial-gradient(70% 50% at 60% -10%, rgb(242 194 157 / 0.35), transparent 70%);
-  filter: blur(24px);
-}
-.sf-glow::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0.16;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .56 0 0 0 0 .24 0 0 0 0 .13 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
+/* No glow or grain: the collage band carries all the colour. */
+.sf-glow { display: none; }
 
 .sf-row {
   display: flex;
@@ -55,16 +35,14 @@
   justify-content: space-between;
   gap: 28px 40px;
   padding-bottom: clamp(24px, 3vw, 36px);
-  border-bottom: 1px solid rgb(143 60 32 / 0.2);
+  border-bottom: 1px solid var(--sf-line);
 }
 .sf-cols { display: flex; gap: clamp(36px, 7vw, 104px); }
 .sf-heading {
   margin: 0 0 12px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgb(42 29 22 / 0.55);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sf-soft);
 }
 .sf-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .sf-col a {
@@ -77,12 +55,12 @@
   transition: color 150ms ease, text-decoration-color 150ms ease;
 }
 @media (hover: hover) and (pointer: fine) {
-  .sf-col a:hover { color: var(--sf-rust); text-decoration-color: rgb(143 60 32 / 0.45); }
+  .sf-col a:hover { color: var(--sf-accent); text-decoration-color: rgb(200 77 24 / 0.45); }
 }
-.sf-col a:focus-visible, .sf-wordmark:focus-visible { outline: 2px solid var(--sf-rust); outline-offset: 4px; border-radius: 2px; }
-.sf-legal { margin: 0; font-size: 13px; color: rgb(42 29 22 / 0.62); }
+.sf-col a:focus-visible, .sf-wordmark:focus-visible { outline: 2px solid var(--sf-accent); outline-offset: 4px; border-radius: 2px; }
+.sf-legal { margin: 0; font-size: 13px; color: var(--sf-soft); }
 
-.sf-wordmark { display: block; margin-top: clamp(28px, 5vw, 64px); color: var(--sf-rust); }
+.sf-wordmark { display: block; margin-top: clamp(28px, 5vw, 64px); color: var(--sf-accent); }
 .sf-wordmark svg { display: block; width: 100%; height: auto; aspect-ratio: 770 / 227; }
 
 /* Static band (default, touch, reduced motion): sits in flow under the wordmark. */
@@ -91,7 +69,7 @@
   position: relative;
   height: clamp(150px, 28vw, var(--sf-band));
   overflow: hidden;
-  background: var(--sf-apricot);
+  background: var(--sf-ink);
 }
 .sf-band__inner { position: absolute; inset: 0; }
 .sf-band img {
@@ -102,7 +80,9 @@
   object-fit: cover;
   max-width: none;
 }
-.sf-band img[hidden] { display: none; }
+/* Every strip stays laid out and decoded; a cut only flips visibility, so it costs no layout and never flashes. */
+.sf-band img { visibility: hidden; }
+.sf-band img.is-on { visibility: visible; }
 
 /* Pull mode (fine pointer, motion allowed): band is fixed behind the page end; only a sliver shows at rest. */
 .site-footer--pull .sf-sliver { display: block; height: var(--sf-sliver); }

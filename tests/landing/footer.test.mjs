@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import {statSync} from 'node:fs';
 import {parseHTML} from 'linkedom';
 import {
-  COLLAGES, MAX_PULL, SPRING, SCROLL_RATE, renderFooter, collageForPull, rubberBand, rubberBandInverse,
-  dampTo, simulateSpring, createMomentumDetector, wheelPixels,
+  COLLAGES, MAX_PULL, SPRING, SCROLL_RATE, CYCLE_MS, REVEAL_PULL, renderFooter, collageForPull, _frameIndexAt, rubberBand,
+  rubberBandInverse, dampTo, simulateSpring, createMomentumDetector, wheelPixels,
 } from '../../dist/site/footer.js';
 
 // Render into the page's footer slot.
@@ -20,15 +21,40 @@ const imgs = [...root.querySelectorAll('.sf-band img')];
 assert.equal(imgs.length, COLLAGES.length);
 assert.ok(imgs.every(img => !img.hasAttribute('src') && img.dataset.src), 'Collages load lazily (data-src only).');
 assert.deepEqual(imgs.map(img => img.dataset.src), COLLAGES);
-assert.equal(imgs.filter(img => !img.hidden).length, 1, 'Exactly one collage is shown.');
+assert.deepEqual(imgs.filter(img => img.classList.contains('is-on')).map(img => img.dataset.index), ['0'], 'Exactly one collage is shown.');
+assert.ok(imgs.every(img => !img.hidden), 'Strips stay laid out; a cut only toggles visibility.');
 assert.equal(root.querySelector('.sf-band').getAttribute('aria-hidden'), 'true');
 assert.ok(root.querySelector('.sf-content .sf-sliver'), 'The sliver sits inside the moving content.');
-assert.equal(COLLAGES.length, 6);
-assert.ok(COLLAGES.every((src, i) => src === `assets/footer/collage-0${i + 1}.webp`));
+assert.ok(COLLAGES.length >= 16, 'Enough strips that a ~2s pull does not visibly repeat.');
+assert.ok(COLLAGES.every((src, i) => src === `assets/footer/collage-${String(i + 1).padStart(2, '0')}.webp`));
+const assetDir = new URL('../../dist/site/', import.meta.url);
+let totalBytes = 0;
+for (const src of COLLAGES) {
+  const size = statSync(new URL(src, assetDir)).size;
+  assert.ok(size <= 72_000, `${src} is ${size} bytes (budget ~70 KB).`);
+  totalBytes += size;
+}
+assert.ok(totalBytes <= 1_200_000, `All strips together are ${totalBytes} bytes (budget 1.2 MB).`);
 
-// Each pull shows the next collage, wrapping around.
-assert.deepEqual(Array.from({length: 14}, (_, n) => collageForPull(n)), [0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0, 1]);
-assert.equal(collageForPull(-1), 5);
+// Timed cycling while a pull is held: a hard cut every ~175ms (~5.7 strips/s), wrapping, resuming from any index.
+assert.ok(CYCLE_MS >= 165 && CYCLE_MS <= 190, `Cut interval ${CYCLE_MS}ms matches the ~170-185ms reference.`);
+assert.ok(REVEAL_PULL > 0 && REVEAL_PULL <= 60);
+assert.equal(_frameIndexAt(0, 3, 16, 175), 3, 'The first frame of a pull shows the start strip.');
+assert.equal(_frameIndexAt(174.9, 3, 16, 175), 3);
+assert.equal(_frameIndexAt(175, 3, 16, 175), 4, 'Exactly one cut per interval.');
+assert.equal(_frameIndexAt(-50, 3, 16, 175), 3, 'Negative elapsed time never steps backwards.');
+assert.equal(_frameIndexAt(175 * 13, 3, 16, 175), 0, 'Wraps around the list.');
+assert.equal(_frameIndexAt(10, 0, 0, 175), 0, 'An empty list is safe.');
+// Simulated 60fps frames over a 2s hold: cuts land every ~175ms and no strip repeats within the hold.
+const frames = Array.from({length: 121}, (_, k) => _frameIndexAt(k * (1000 / 60), 5, COLLAGES.length));
+const cuts = frames.map((f, k) => [f, k]).filter(([f], k) => k && f !== frames[k - 1]).map(([, k]) => k * 1000 / 60);
+const gaps = cuts.slice(1).map((t, i) => t - cuts[i]);
+assert.ok(gaps.every(g => g > 160 && g < 190), `Cut gaps ${gaps.map(g => g.toFixed(0)).join(', ')}ms.`);
+assert.equal(new Set(frames).size, frames.length ? Math.min(COLLAGES.length, 12) : 0, 'A 2s hold shows 12 distinct strips.');
+
+// Index wrapping used by the cycling and the keyboard bump.
+assert.deepEqual(Array.from({length: 14}, (_, n) => collageForPull(n, 6)), [0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0, 1]);
+assert.equal(collageForPull(-1), COLLAGES.length - 1);
 assert.equal(collageForPull(3, 2), 1, 'Cycling follows the configured list length (Gemini art may differ in count).');
 
 // Rubber band: 1:1 at first, diminishing returns, never past MAX_PULL.
@@ -78,4 +104,4 @@ assert.ok(flags.slice(13).every(Boolean), 'A shrinking back-to-back tail is mome
 const wheel = createMomentumDetector();
 assert.ok([100, 100, 100, 100].every((d, i) => !wheel.feed(i * 40, d)), 'Equal mouse-wheel notches are not momentum.');
 
-console.log('PASS: footer render, collage cycling, rubber band, spring overshoot/settle, glide timing, momentum detection.');
+console.log('PASS: footer render, timed collage cycling, strip budgets, rubber band, spring overshoot/settle, glide timing, momentum detection.');

@@ -1,15 +1,9 @@
 // Skatebored footer: link row, giant wordmark, overscroll collage band, and page-wide smooth scrolling.
 // Renders into <footer id="site-footer">. Pure helpers are exported for tests; DOM work only runs in a browser.
 
-// Collage strips, shown in this order (one per pull). To use the Gemini art, replace these paths.
-export const COLLAGES = [
-  'assets/footer/collage-01.webp',
-  'assets/footer/collage-02.webp',
-  'assets/footer/collage-03.webp',
-  'assets/footer/collage-04.webp',
-  'assets/footer/collage-05.webp',
-  'assets/footer/collage-06.webp',
-];
+// Collage strips, in display order. While a pull is held the band hard-cuts through them every CYCLE_MS;
+// the sequence carries on from where it stopped on the next pull. To use the Gemini art, replace these paths.
+export const COLLAGES = Array.from({length: 16}, (_, i) => `assets/footer/collage-${String(i + 1).padStart(2, '0')}.webp`);
 
 export const CONTACT_EMAIL = 'sol.mahajan@utexas.edu';
 export const LINK_COLUMNS = [
@@ -27,6 +21,8 @@ export const RELEASE_DELAY = 120;      // ms of wheel silence before springing b
 export const SPRING = {stiffness: 320, damping: 29, mass: 1}; // zeta ~0.81: back in ~0.24s, ~1.3% overshoot
 export const KEY_KICK = 2000;          // px/s impulse for End/PageDown at the end (~45px bump)
 export const BAND_PARALLAX = 0.5;      // 0 = band fixed to the viewport, 1 = band glued to the wordmark
+export const CYCLE_MS = 175;           // hard cut to the next collage every ~175ms while a pull is held (~5.7/s)
+export const REVEAL_PULL = 40;         // px of pull before the band counts as revealed and cycling starts
 
 /** Diminishing-returns mapping from raw wheel distance to visible pull; slope 1 at 0, approaches `max`. */
 export function rubberBand(raw, max = MAX_PULL) {
@@ -69,7 +65,14 @@ export function simulateSpring(x0, v0 = 0, opts = SPRING, dt = 1 / 60, maxT = 2)
   return samples;
 }
 
-/** Index of the collage for the n-th pull (0-based); pulls cycle through the list in order. */
+/** Collage index shown `elapsedMs` after cycling started at `startIndex`: one hard cut per `intervalMs`, wrapping. */
+export function _frameIndexAt(elapsedMs, startIndex, count = COLLAGES.length, intervalMs = CYCLE_MS) {
+  if (!(count > 0)) return 0;
+  const steps = elapsedMs > 0 ? Math.floor(elapsedMs / intervalMs) : 0;
+  return collageForPull(startIndex + steps, count);
+}
+
+/** Wraps any integer into [0, count). */
 export function collageForPull(n, count = COLLAGES.length) {
   return ((n % count) + count) % count;
 }
@@ -103,7 +106,7 @@ export function createMomentumDetector({gap = 60, run = 3, ratio = 0.75} = {}) {
 
 const _escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
-/** Footer inner markup. Collage <img>s carry data-src and are loaded lazily. */
+/** Footer inner markup. Collage <img>s carry data-src and are loaded lazily; only `.is-on` is visible. */
 export function footerMarkup(collages = COLLAGES) {
   const cols = LINK_COLUMNS.map(col => `
         <div class="sf-col">
@@ -111,7 +114,7 @@ export function footerMarkup(collages = COLLAGES) {
           <ul>${col.links.map(l => `<li><a href="${_escapeHtml(l.href)}">${_escapeHtml(l.label)}</a></li>`).join('')}</ul>
         </div>`).join('');
   const imgs = collages.map((src, i) =>
-    `<img data-src="${_escapeHtml(src)}" data-index="${i}" alt="" width="2400" height="400" decoding="async"${i ? ' hidden' : ''}>`).join('');
+    `<img data-src="${_escapeHtml(src)}" data-index="${i}" alt="" width="2400" height="400" decoding="async"${i ? '' : ' class="is-on"'}>`).join('');
   return `
     <div class="sf-content">
       <div class="sf-surface">
@@ -139,21 +142,29 @@ export function renderFooter(root, collages = COLLAGES) {
 
 function _createBand(root, baseUrl) {
   const imgs = [...root.querySelectorAll('.sf-band img')];
-  let active = 0, armed = false;
+  let active = 0, armed = false, all = false;
   const load = i => {
     const img = imgs[i];
-    if (img && !img.getAttribute('src')) img.src = new URL(img.dataset.src, baseUrl).href;
+    if (!img || img.getAttribute('src')) return;
+    img.src = new URL(img.dataset.src, baseUrl).href;
+    img.decode?.().catch(() => {}); // decoded up front so a hard cut never shows a blank frame
   };
-  const arm = () => { armed = true; load(active); load(collageForPull(active + 1, imgs.length)); };
   return {
     count: imgs.length,
-    arm,
+    get active() { return active; },
+    // Static band: only the visible strip. Pull mode: every strip, so timed cuts never wait on the network.
+    arm(everything) {
+      armed = true; all = all || !!everything;
+      if (all) imgs.forEach((_, k) => load(k)); else load(active);
+    },
     show(i) {
       if (!imgs.length) return;
-      active = collageForPull(i, imgs.length);
-      if (armed) { load(active); load(collageForPull(active + 1, imgs.length)); }
-      imgs.forEach((img, k) => { img.hidden = k !== active; });
-      root.dataset.collage = String(active);
+      const next = collageForPull(i, imgs.length);
+      if (armed) load(next);
+      if (next === active && imgs[next].classList.contains('is-on')) return;
+      imgs[active].classList.remove('is-on'); // visibility toggle only: no layout, no decode on the cut
+      imgs[next].classList.add('is-on');
+      active = next;
     },
   };
 }
@@ -185,7 +196,8 @@ function _createSmoothScroll(win, root, band) {
   let max = 0, sliverDocTop = 0, vh = win.innerHeight;
   let current = win.scrollY, target = current, lastSet = current;
   let raf = 0, lastFrame = 0, stopped = false;
-  let mode = 'idle', rawPull = 0, pull = 0, pullV = 0, pulls = 0, releaseTimer = 0;
+  let mode = 'idle', rawPull = 0, pull = 0, pullV = 0, releaseTimer = 0;
+  let cycleStart = -1, cycleBase = 0;   // timed collage cycling while a pull is held
   let movers = [], lockMomentum = false;
 
   html.classList.add('sf-smooth');
@@ -230,17 +242,23 @@ function _createSmoothScroll(win, root, band) {
   }
 
   function beginPull(kind) {
-    if (mode === 'idle') {
-      band.show(collageForPull(pulls++, band.count));
-      setMovers(true);
-    }
+    if (mode === 'idle') setMovers(true);
     mode = kind;
+  }
+
+  // Hard cuts every CYCLE_MS, timed from rAF timestamps, while the held pull shows the band.
+  function cycle(now) {
+    if (mode === 'pulling' && pull > REVEAL_PULL) {
+      if (cycleStart < 0) { cycleStart = now; cycleBase = band.active + 1; }
+      band.show(_frameIndexAt(now - cycleStart, cycleBase, band.count, CYCLE_MS));
+    } else cycleStart = -1;
   }
 
   function release() {
     clearTimeout(releaseTimer);
     if (mode !== 'pulling') return;
     mode = 'spring';
+    cycleStart = -1; // the spring-back holds the current strip
     rawPull = 0;
     lockMomentum = true;
     kick();
@@ -266,6 +284,7 @@ function _createSmoothScroll(win, root, band) {
       const next = dampTo(pull, rubberBand(rawPull), PULL_RATE, dt);
       pullV = (next - pull) / dt;
       pull = next;
+      cycle(now);
     } else if (mode === 'spring') {
       [pull, pullV] = stepSpring(pull, pullV, dt);
       if (Math.abs(pull) < 0.3 && Math.abs(pullV) < 5) settle();
@@ -325,6 +344,7 @@ function _createSmoothScroll(win, root, band) {
     if (!down || mode !== 'idle' || win.scrollY < max - 1) return;
     if (doc.activeElement && doc.activeElement !== body && _scrollableInside(win, doc.activeElement, 1)) return;
     beginPull('spring');
+    band.show(band.active + 1); // a keyboard bump advances one strip
     pull = 0; pullV = KEY_KICK;
     kick();
   }
@@ -387,7 +407,7 @@ function _createSmoothScroll(win, root, band) {
       stopped = false;
       current = target = lastSet = win.scrollY;
     },
-    state: () => ({scroll: current, target, max, pull, mode, collage: Number(root.dataset.collage || 0), stopped}),
+    state: () => ({scroll: current, target, max, pull, mode, collage: band.active, stopped}),
     destroy() {
       win.removeEventListener('wheel', onWheel, wheelOpts);
       win.removeEventListener('scroll', onScroll);
@@ -425,13 +445,15 @@ export function initFooter(win = window) {
   root.dataset.ready = 'true';
   const band = _createBand(root, new URL('.', import.meta.url));
   band.show(0);
+  let near = false;
+  const armBand = () => { if (near) band.arm(root.classList.contains('site-footer--pull')); };
 
   if ('IntersectionObserver' in win) {
     const io = new win.IntersectionObserver(entries => {
-      if (entries.some(en => en.isIntersecting)) { band.arm(); io.disconnect(); }
+      if (entries.some(en => en.isIntersecting)) { near = true; armBand(); io.disconnect(); }
     }, {rootMargin: '1200px 0px'});
     io.observe(root);
-  } else band.arm();
+  } else near = true;
 
   const mq = q => win.matchMedia ? win.matchMedia(q) : {matches: false, addEventListener() {}};
   const reduce = mq('(prefers-reduced-motion: reduce)');
@@ -442,6 +464,7 @@ export function initFooter(win = window) {
     root.classList.toggle('site-footer--pull', interactive);
     if (interactive && !ctl) ctl = _createSmoothScroll(win, root, band);
     else if (!interactive && ctl) { ctl.destroy(); ctl = null; }
+    armBand();
   };
   update();
   reduce.addEventListener?.('change', update);
@@ -455,7 +478,7 @@ export function initFooter(win = window) {
     },
     stop() { ctl?.stop(); },
     start() { ctl?.start(); },
-    state() { return ctl ? ctl.state() : {scroll: win.scrollY, pull: 0, mode: 'native', collage: Number(root.dataset.collage || 0)}; },
+    state() { return ctl ? ctl.state() : {scroll: win.scrollY, pull: 0, mode: 'native', collage: band.active}; },
   };
   win.__smoothScroll = api;
   return api;

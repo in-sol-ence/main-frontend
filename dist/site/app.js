@@ -1,4 +1,4 @@
-import { initHeroAnimation } from './hero-animation.js?v=sunrise-1';
+import { initHeroAnimation } from './hero-animation.js?v=offwhite-1';
 
 initHeroAnimation(document.querySelector('.hero-visual'));
 

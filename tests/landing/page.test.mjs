@@ -61,3 +61,27 @@ test('the old lavender and cyan tokens are gone', () => {
       assert.ok(!text.includes(old), `${file} still uses ${old}`);
   }
 });
+
+test('the page is off-white with orange as an accent, and the gradient is only on the brain card title', () => {
+  const css = readFileSync(new URL('styles.css', site), 'utf8');
+  const footerCss = readFileSync(new URL('footer.css', site), 'utf8');
+  const root = css.match(/:root\{[^}]*\}/)[0];
+  assert.match(root, /--bg:#faf8f5/);
+  assert.match(root, /--ink:#1f1a17/);
+  assert.match(root, /--accent:#c84d18/);
+  assert.match(css, /body\{[^}]*background:var\(--cream\)/, 'body uses the off-white base (--cream maps to --bg)');
+  assert.match(root, /--cream:var\(--bg\)/);
+  assert.match(footerCss, /--sf-bg: #faf8f5/);
+  // The old sunrise washes are gone from the page and the footer.
+  for (const [name, text] of [['styles.css', css], ['journey.css', readFileSync(new URL('journey.css', site), 'utf8')], ['footer.css', footerCss]])
+    for (const old of ['#fcecdf', '#f2c29d', '#f3b389', '#e99362', '#8f3c20', 'rgba(233,147,98', 'rgb(233 147 98'])
+      assert.ok(!text.toLowerCase().includes(old), `${name} still uses ${old}`);
+  // Sunrise-to-pink gradient: the hero's "Skatebored brain" title, with a solid fallback, and not the wordmarks.
+  assert.match(css, /\.agent-title\{color:var\(--accent\)\}/);
+  assert.match(css, /\.agent-title\{background:var\(--brand-gradient\);-webkit-background-clip:text;background-clip:text/);
+  assert.match(readFileSync(new URL('hero-animation.js', site), 'utf8'), /<span class="agent-title">Skatebored brain<\/span>/);
+  assert.match(footerCss, /\.sf-wordmark \{[^}]*color: var\(--sf-accent\)/, 'the footer wordmark is the solid accent');
+  assert.ok(!/\.sf-wordmark[^{]*\{[^}]*gradient/.test(footerCss), 'the footer wordmark has no gradient');
+  assert.ok(!/brand-lockup[^{]*\{[^}]*gradient/.test(css), 'the header wordmark stays a solid colour');
+  assert.match(css, /\.hero-emphasis\{[^}]*color:var\(--accent\)\}/, 'the italic "fixing" is solid orange');
+});

@@ -1,5 +1,51 @@
 # Skatebored frontend handover
 
+## Off-white re-skin and fast footer collage (2026-12-15, after Chris's preview review)
+
+Supersedes the palette/texture notes in the section below.
+
+**Palette.** Tokens in `styles.css` `:root`: page `--bg #faf8f5`, surfaces `#fff` / `--surface-2 #f5f2ee`, hairlines
+`--line #ebe5de` / `--line-strong #dcd3c9`, ink `#1f1a17`, secondary `--ink-soft #5d554f`, `--muted #8b827a`. One accent:
+`--accent #c84d18` (CTA fill, links, the hero's italic "fixing", small labels; 4.6:1 with white text), `--accent-bright
+#e2672f` for graphics (rings, route, diagram strokes, the CTA on the dark panel). The old names (`--rust`, `--sunrise`,
+`--cream`, `--paper`, `--ember`) are kept as aliases so the hero animation and journey keep working. The page-wide sunrise
+glows are gone (`.sunrise` is `display:none`); film grain is at 5% opacity. Section h2 second lines are Fraunces italic in
+`--ink-soft`, not orange.
+
+**Gradient.** `--brand-gradient` (#e06a22 → #d94b38 → #cc3a68, sunrise orange to pink) is used only on the hero animation's
+status card: the "Skatebored brain" title (`<span class="agent-title">` in `hero-animation.js`, `background-clip:text` with a
+solid `--accent` fallback), its progress-bar fill and its icon ring. The card is a white glass surface with a hairline
+border. The header logo is solid ink; the giant footer wordmark is solid `--accent`.
+
+**Other surfaces.** Problem cards: white with a `#f5f2ee` image well, accent line drawings. Question panel: flat near-black
+`#1f1a17`, no gradient wash; tabs are warm grey; the four `assets/learning-*.svg` diagrams were recoloured (grey grid,
+orange strokes). Hero animation inline colours were remapped to the neutral greys plus accent. 3D route (`journey.js`):
+fog matches the off-white, contour lines are warm grey `#b3a99f`, the route, rings and lit nodes use the accent. Custom
+shader uniforms go through `_shaderColor()` because those shaders write colour without sRGB encoding; without it the
+orange rendered as dark red. Cache-busters are now `?v=offwhite-1`.
+
+**Footer collage cycling (`footer.js`).** While an overscroll pull is held past `REVEAL_PULL` (40 px), the band hard-cuts
+to the next strip every `CYCLE_MS` (175 ms, about 5.7 strips/s), timed from rAF timestamps through the pure helper
+`_frameIndexAt(elapsedMs, startIndex, count, intervalMs)`. Cycling stops when the spring-back starts and continues from the
+next strip on the following pull; a keyboard bump advances one strip. A cut only moves the `.is-on` class between
+`<img>`s (`visibility`), so there is no layout and no decode on the cut. In pull mode all strips are requested and
+`img.decode()`d once the footer is within 1200 px; the static band (reduced motion, touch) loads only the visible strip
+and never cycles. There are 16 strips (`assets/footer/collage-01…16.webp`, 2400×400, 33–69 KB each, 0.96 MB total),
+ordered so light and dark frames alternate. They come from the generator copied to `/home/claude/notes/footer-gen.py`
+(Pillow/numpy). It writes `collage-NN.webp` in motif order; display order is a rename (display 1–16 = generator 07,
+01, 10, 13, 02, 12, 08, 09, 05, 15, 14, 04, 11, 06, 16, 03).
+
+**Tests.** `footer.test.mjs` covers `_frameIndexAt` (interval, wrap, start index, negative time), a simulated 60 fps
+2 s hold (cuts 167–183 ms apart, 12 distinct strips), strip count and byte budgets, and the `.is-on` markup. A new
+`page.test.mjs` test checks the off-white/accent tokens, the absence of sunrise washes in page/journey/footer CSS, the
+gradient title with its fallback, the solid wordmarks and the solid orange "fixing".
+
+**Verification (2026-12-15):** `npm run build`; `npm test` 34/34; `npm run test:landing` 11/11; `git diff --check`.
+Playwright Chromium (`--use-gl=swiftshader`), 1440×900 and 390×844: zero console errors or failed requests, no horizontal
+overflow at 390 px, all 16 strips decode. Held-pull frame log (1.5 s of 60 Hz wheel input, per-rAF): cuts every
+166.6–183.4 ms, mean and median 175.0 ms, first cut on the frame the band was revealed, no cuts during the spring-back, no
+blank frames. Screenshots and logs: `/home/claude/notes/shots2/`. Not checked: real GPUs, Safari/iOS, live Vercel deploy.
+
 ## Genesis redesign: sunrise palette and 3D course route (2026-12-15)
 
 Branch `redesign/genesis-sunrise`. Production is still the static `dist/site/`
