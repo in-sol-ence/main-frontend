@@ -58,8 +58,8 @@ assert.ok(gaps.every(g => g > 160 && g < 190), `Cut gaps ${gaps.map(g => g.toFix
 assert.equal(new Set(frames).size, frames.length ? Math.min(COLLAGES.length, 12) : 0, 'A 2s hold shows 12 distinct strips.');
 
 // Long dwell: after the last wheel input the band holds open for HOLD_MS, still cutting, then springs back.
-assert.ok(HOLD_MS >= 1400 && HOLD_MS <= 1800, `Hold ${HOLD_MS}ms.`);
-assert.ok(Math.floor(HOLD_MS / CYCLE_MS) >= 8, `${Math.floor(HOLD_MS / CYCLE_MS)} more strips during the hold.`);
+assert.ok(HOLD_MS >= 600 && HOLD_MS <= 1000, `Hold ${HOLD_MS}ms.`);
+assert.ok(Math.floor(HOLD_MS / CYCLE_MS) >= 4, `${Math.floor(HOLD_MS / CYCLE_MS)} more strips during the hold.`);
 assert.ok(OPEN_PULL >= 260 && OPEN_PULL <= 320 && OPEN_PULL < MAX_PULL, 'A comfortable open height under the rubber-band cap.');
 assert.equal(_pullTarget(120, false), rubberBand(120), 'Before the reveal the pull follows the finger.');
 for (const raw of [0, 60, 600, 5000]) assert.equal(_pullTarget(raw, true), OPEN_PULL, 'Once revealed, wheel noise cannot move the target.');

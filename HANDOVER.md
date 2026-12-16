@@ -107,7 +107,7 @@ so at 1440×900 the strip spans y 768–900. ≤760 px it stacks (single column 
 (`copy/hero.js` `descriptionLines`): "Great teaching is out there. Finding it takes work." / "We find the best
 explanations and build a path around you." Sync joins any number of lines with `<br class="desktop-break">`.
 
-**Footer dwell (`footer.js`).** `RELEASE_DELAY` is replaced by `HOLD_MS = 1600`: after the last real (non-momentum)
+**Footer dwell (`footer.js`).** `RELEASE_DELAY` is replaced by `HOLD_MS = 800` (was 1600; Chris found 1600 too long and the original 120 ms too short): after the last real (non-momentum)
 downward wheel event the band holds open, still hard-cutting every 175 ms (~9 more strips), then springs back with the
 existing spring. More downward input restarts the hold; upward input releases at once. A momentum tail never extends
 the hold, but if one opens the pull it still starts the clock. Once the pull passes `REVEAL_PULL` it eases
