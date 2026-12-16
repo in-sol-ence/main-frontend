@@ -45,7 +45,8 @@
   color: var(--sf-soft);
 }
 .sf-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.sf-col a {
+.sf-col button.sf-link { padding: 0; border: 0; background: none; cursor: pointer; font-family: inherit; line-height: inherit; }
+.sf-col a, .sf-col .sf-link {
   font-size: 15px;
   font-weight: 500;
   color: var(--sf-ink);
@@ -55,9 +56,9 @@
   transition: color 150ms ease, text-decoration-color 150ms ease;
 }
 @media (hover: hover) and (pointer: fine) {
-  .sf-col a:hover { color: var(--sf-accent); text-decoration-color: rgb(200 77 24 / 0.45); }
+  .sf-col a:hover, .sf-col .sf-link:hover { color: var(--sf-accent); text-decoration-color: rgb(200 77 24 / 0.45); }
 }
-.sf-col a:focus-visible, .sf-wordmark:focus-visible { outline: 2px solid var(--sf-accent); outline-offset: 4px; border-radius: 2px; }
+.sf-col a:focus-visible, .sf-col .sf-link:focus-visible, .sf-wordmark:focus-visible { outline: 2px solid var(--sf-accent); outline-offset: 4px; border-radius: 2px; }
 .sf-legal { margin: 0; font-size: 13px; color: var(--sf-soft); }
 
 .sf-wordmark { display: block; margin-top: clamp(28px, 5vw, 64px); color: var(--sf-accent); }

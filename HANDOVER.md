@@ -1,5 +1,89 @@
 # Skatebored frontend handover
 
+## Waitlist popup, glass header, journey step row removed (2026-12-15, Chris's fourth review)
+
+Supersedes the CTA notes below (no more mailto anywhere) and the header background notes.
+
+**Waitlist popup.** Every “Get early access” button (header `site:header`, mobile menu `site:menu`, hero
+`site:hero`, the four panel CTAs `site:panel-chatgpt|study|method|course`) and the footer's Contact
+(`site:footer-contact`, contact variant) is a `<button data-cta data-source=… aria-haspopup="dialog">` that opens one
+native `<dialog id="waitlist-dialog">` (`dist/site/waitlist.js`, styles `.wl*` at the end of `styles.css`). Fields:
+email (required, `type=email`, `inputmode`/`autocomplete=email`), name, “What are you studying?”, a note (textarea,
+max 1000), the hidden honeypot `company` and a hidden `source` set from the button. `showModal()` focuses the email
+field; Esc, the close button and a backdrop click close it; focus returns to the button; scroll is locked with
+`window.__smoothScroll.stop()/start()` plus `html:has(dialog.wl[open]){overflow:hidden}`. States: idle, submitting
+(spinner, disabled, “Sending…”), error (server's `error` text, or a generic network line; invalid email is caught
+client-side with `aria-invalid`) and success (check mark, “You’re on the list.”). Status uses `role=status`
+`aria-live=polite`. A waitlist success is remembered in `localStorage` (`skatebored:waitlist-joined`, in try/catch):
+on return the hero button reads “You’re on the list” (outline style) and the popup opens straight to the success
+view. `/#waitlist` and `/#contact` deep-link to the popup (the legacy `dist/index.html` “Contact us” now points to
+`site/#contact`). All wording: `copy/landing.js` `waitlist` (rendered into the page between
+`<!-- waitlist:dialog -->` markers by `scripts/waitlist-dialog.mjs` via `sync-copy.mjs`, and embedded as JSON for
+the script) and `waitlistErrors` (server messages). Entrance 220 ms opacity/translate/scale with
+`@starting-style`, exit 150 ms; bottom sheet at ≤560 px.
+
+**LOCAL MOCK (dev only).** `python3 -m http.server` has no `/api`, so on `localhost`/`127.0.0.1`/`::1`/`0.0.0.0`
+`waitlist.js` fakes the POST: success after 600 ms, or an error when the email contains “fail”. Append
+`?waitlist=live` to post to the real function (e.g. under `vercel dev`). Never active on any other host (tested).
+
+**Backend: `api/waitlist.js`** (Vercel Node function, plain ESM, picked up from the repo-root `api/` folder;
+`vercel.json` keeps `outputDirectory: dist/site` and adds `functions["api/waitlist.js"].maxDuration = 10`).
+POST + JSON only (405/400), body ≤ 8 KB (413), the `Origin` must be the request's own host, `VERCEL_URL`,
+`VERCEL_BRANCH_URL`, `VERCEL_PROJECT_PRODUCTION_URL` or a host in `WAITLIST_ALLOWED_HOSTS` (403; previews post to
+their own host, so they pass). Honeypot filled → `{ok:true}` and nothing is sent. Server-side validation: email
+regex ≤ 254, name ≤ 100, studying ≤ 120, note ≤ 1000, source ≤ 80. It sends through Resend
+(`POST https://api.resend.com/emails`, `fetch`) with `reply_to` = the signup's email, subject
+“New waitlist signup: {name or email}” (“New message: …” for the contact variant), an HTML table and a plain-text
+version (fields, source CTA, time in America/Chicago, `x-vercel-ip-country`, user agent; every user value
+HTML-escaped). Answers `{ok:true}` or `{error}` with 400/403/405/413/500/503; missing env → 503 with a generic
+message, the real reason only in the function log. The recipient address is never in the page, JS, repo or any
+response (tests check this). It was in git history before this commit (old mailto links).
+
+**Chris must set, in Vercel → Project → Settings → Environment Variables (Production and Preview):**
+- `RESEND_API_KEY`: a Resend API key with sending access.
+- `WAITLIST_TO`: Sol's inbox (comma-separate for more than one).
+- `WAITLIST_FROM`: e.g. `Skatebored Waitlist <waitlist@your-domain>`. The domain must be verified in Resend
+  (Resend → Domains), or Resend rejects the send and the popup shows the generic error.
+- Optional `WAITLIST_ALLOWED_HOSTS`: only if the site is served from a host other than the one the function runs
+  on. Redeploy after setting them. `.env.example` lists them for `vercel dev`.
+
+**Glass header.** The floating bar (`.header.scrolled`; on ≤760 px `app.js` keeps `scrolled` on, so the mobile
+pill gets it too) has three layers, in the “Glass header” block near the end of `styles.css`:
+1) solid fallback (`rgba(255,255,255,.95)`), also used under `prefers-reduced-transparency`; 2) where
+`backdrop-filter` is supported (with `-webkit-`): translucent gradient tint + `blur(18px) saturate(180%)`;
+3) Chromium only (`navigator.userAgentData` brand “Chromium”, adds `html.glass-refract`):
+`backdrop-filter:url(#glass-refract) blur(12px) saturate(180%)`. The inline SVG filter (in `.svg-defs`) composes two
+`feImage` gradient maps (red across the ends, green across top/bottom, 50% neutral) and an `feDisplacementMap`
+(scale 26), so only the edges bend; `app.js` regenerates the maps at the bar's pixel size via `ResizeObserver`. A
+fine inner top highlight (inset box-shadow), a hairline border and a masked gradient rim (`::before`) finish it.
+Over `[data-header-dark]` (the question panel) `app.js` adds `.on-dark` and the same glass turns smoked with light
+logo/links (the open mobile menu stays dark-on-white). Nothing new on `body` or `#site-footer`.
+Sources (all MIT; ideas and values ported, no code copied verbatim, so no notice is required):
+- shadcn/ui site header, `apps/www/components/site-header.tsx` at tag `shadcn@2.0.0`
+  (https://github.com/shadcn-ui/ui): `bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60`
+  + border, i.e. opaque unless backdrop-filter is supported. MIT, © 2023 shadcn.
+- Cult UI `DistortedGlass` (`apps/www/registry/default/ui/distorted-glass.tsx`, https://www.cult-ui.com/docs/components/distorted-glass,
+  https://github.com/nolly-studio/cult-ui, checked at d71b142): an SVG `feTurbulence` + `feDisplacementMap` glass
+  for “under a sticky header”. We use the displacement idea with a smooth edge map instead of fractal noise, applied
+  through `backdrop-filter` so it refracts the page rather than a pattern. MIT, © 2023 Jordan-Gilliam.
+  (Cult UI's separate 21st.dev “Glass Effect” is also MIT but its source is behind a login; not used.)
+- The widely shared CSS “liquid glass” recipe (backdrop blur + saturate, inset top highlight, gradient rim,
+  Chromium-only SVG displacement via `backdrop-filter:url()`).
+
+**Journey step row removed.** The numbered “Scalars / Vectors / … / Linear maps” row (`ol.journey-steps`) is gone
+from the markup, `journey.js` (its build and per-frame class updates) and `journey.css`. The concept names still
+drive the 3D labels (`MAIN` in `journey.js`). The “Linear algebra” mastery bar stays bottom-left; it reads fine alone.
+
+**Verification (2026-12-15):** `npm run build`; `npm test` 52/52; `npm run test:landing` 29/29 (new
+`tests/landing/waitlist.test.mjs`: markup, honeypot, every CTA opens the dialog, no address/mailto anywhere, local
+mock gating, API success/honeypot/validation/origin/size/503/500/escaping/formatting with a fake `fetch`);
+`node --check` on changed JS; `git diff --check`. Playwright Chromium (`--use-gl=swiftshader`) at 1440×900 and
+390×844 via `/home/claude/notes/tools/shoot4.py` and `journey4.py`: dialog opens from every CTA with the right
+`source`, Esc and backdrop close it and focus returns, smooth scroll stops/starts, success persists across reload,
+zero console errors (only WebGL driver warnings and the hero's blocked YouTube thumbnails, pre-existing), no
+horizontal overflow at 390. Screenshots: `/home/claude/notes/shots4/`. Not checked: a real Resend send (no key
+here), a live Vercel deploy, Safari/Firefox rendering of the glass, real GPUs.
+
 ## Tamed italic, first-screen strip, two-line subtitle, long footer dwell, panel vignettes (2026-12-15, Chris's third review)
 
 Supersedes the Fraunces settings, footer release timing and question-panel diagram notes below.
@@ -110,10 +194,8 @@ comparison (`#approach`), demo (`#demo`), compact mind map, FAQ (`#questions`),
 the Resources dropdown and the old signature footer. Nav: Why Skatebored,
 How it adapts, Questions.
 
-**CTA:** every “Get early access” link carries `data-cta`; label and href come
-from `copy/landing.js` `cta` (currently
-`mailto:sol.mahajan@utexas.edu?subject=Skatebored%20early%20access`). Swap the
-href there for the waitlist URL and run `npm run build`.
+**CTA:** superseded: every “Get early access” button now opens the waitlist popup (see the waitlist section at
+the top). The old mailto link (address since removed from the repo) is gone.
 
 **Palette/texture:** tokens in `styles.css` `:root` (peach #f2c29d, apricot
 #f3b389, sunrise #e99362, cream #fcecdf, rust #8f3c20, ink #2a1d16). Hero has
@@ -299,7 +381,7 @@ Next appears after typing completes and only deletes the text; there is no
 navigation or additional progression. The old back-button DOM hook is retained
 hidden so the unchanged skateboard setup can attach its existing listener;
 it is not part of the visible interface.
-Contact us links to `mailto:sol.mahajan@utexas.edu`.
+Contact us now links to the site's contact popup (`site/#contact`); the address was removed (2026-12-15).
 
 ## Verification
 

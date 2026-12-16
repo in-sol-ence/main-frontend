@@ -44,13 +44,6 @@
 .journey-fill{height:100%;background:linear-gradient(90deg,var(--sunrise,#e2672f),var(--rust,#c84d18));border-radius:3px;transform:scaleX(0);transform-origin:left}
 .journey-meter strong{min-width:3ch;font-weight:550;color:var(--ink,#1f1a17);font-variant-numeric:tabular-nums}
 
-.journey-steps{position:absolute;right:var(--journey-pad);bottom:34px;margin:0;padding:0;list-style:none;display:flex;gap:22px}
-.journey-steps li{display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(93,85,79,.6);transition:color .4s}
-.journey-steps li i{width:7px;height:7px;border-radius:50%;border:1px solid rgba(31,26,23,.2);transition:background-color .4s,border-color .4s,box-shadow .4s}
-.journey-steps li.is-done{color:var(--ink-soft,#5d554f)}
-.journey-steps li.is-done i{background:var(--sunrise,#e2672f);border-color:var(--sunrise,#e2672f)}
-.journey-steps li.is-now{color:var(--ink,#1f1a17)}
-.journey-steps li.is-now i{background:var(--rust,#c84d18);border-color:var(--rust,#c84d18);box-shadow:0 0 0 4px rgba(31,26,23,.07)}
 
 /* Static layout: reduced motion, no WebGL, or a failed load. One composed frame, all copy visible. */
 .journey.is-static .journey-copy,.journey:not(.is-scroll):not(.is-static) .journey-copy{display:flex;flex-direction:column;justify-content:center}
@@ -58,7 +51,7 @@
 .journey.is-static .journey-beat[data-beat="0"]{margin-bottom:30px}
 .journey.is-static .journey-say{font-size:clamp(22px,2vw,28px)}
 .journey.is-static .journey-note{display:none}
-.journey.is-failed .journey-labels,.journey.is-failed .journey-meter,.journey.is-failed .journey-steps{display:none}
+.journey.is-failed .journey-labels,.journey.is-failed .journey-meter{display:none}
 
 @media(max-width:760px){
   .journey-copy{left:22px;right:22px;width:auto;bottom:auto;height:46%}
@@ -70,7 +63,6 @@
   .journey-say{font-size:30px}
   .journey-note{font-size:13.5px;margin-top:10px}
   .journey-veil{background:linear-gradient(180deg,rgba(250,248,245,.96) 0%,rgba(250,248,245,.78) 36%,rgba(250,248,245,0) 54%),linear-gradient(0deg,rgba(250,248,245,.9) 0%,rgba(250,248,245,0) 16%)}
-  .journey-steps{display:none}
   .journey-meter{left:22px;bottom:26px}
   .journey-track{width:120px}
   .journey-label b{font-size:15px}.journey-label.is-pre b{font-size:12.5px}.journey-label span{font-size:11px}
@@ -78,4 +70,4 @@
   .journey.is-static .journey-copy{height:auto;top:84px}
   .journey.is-static .journey-beat{top:auto}
 }
-@media(prefers-reduced-motion:reduce){.journey-beat,.journey-steps li,.journey-steps li i,.journey-canvas,.journey-stage::before{transition:none}}
+@media(prefers-reduced-motion:reduce){.journey-beat,.journey-canvas,.journey-stage::before{transition:none}}

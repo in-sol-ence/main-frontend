@@ -1,7 +1,8 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { descriptionLines } from '../copy/hero.js'
-import { problemCards, cta, journey, learningStrip, questionVisuals } from '../copy/landing.js'
+import { problemCards, waitlist, journey, learningStrip, questionVisuals } from '../copy/landing.js'
 import { questionVisualsHtml } from './question-visuals.mjs'
+import { waitlistDialogHtml } from './waitlist-dialog.mjs'
 
 // copy/ holds all visitor-facing wording. The landing script is served straight
 // from dist/, so it reads this generated copy; never edit dist/copy/ in place.
@@ -34,13 +35,16 @@ let html = siteHtml.replace(/<article class="problem-card">[\s\S]*?<\/article>/g
   (_, before, after) => before + descriptionLines.map(escapeHtml).join('<br class="desktop-break"> ') + after)
 if (cardIndex !== problemCards.length) throw new Error('Expected all three problem cards')
 
-// Every "Get early access" link carries data-cta.
+// Every "Get early access" button carries data-cta and opens the waitlist popup (dist/site/waitlist.js).
 let ctaCount = 0
-html = html.replace(/<a ([^>]*?)data-cta href="[^"]*">[^<]*<\/a>/g, (_, attrs) => {
+html = html.replace(/(<button [^>]*data-cta[^>]*>)[^<]*(<\/button>)/g, (_, before, after) => {
   ctaCount++
-  return `<a ${attrs}data-cta href="${escapeAttr(cta.href)}">${escapeHtml(cta.label)}</a>`
+  return before + escapeHtml(waitlist.cta) + after
 })
-if (!ctaCount) throw new Error('Expected at least one data-cta link')
+if (!ctaCount) throw new Error('Expected at least one data-cta button')
+const dialog = /(<!-- waitlist:dialog -->)[\s\S]*?(<!-- \/waitlist:dialog -->)/
+if (!dialog.test(html)) throw new Error('Expected the waitlist dialog markers')
+html = html.replace(dialog, (_, before, after) => before + waitlistDialogHtml(waitlist) + after)
 
 // The journey narration is rendered into the page so it reads without JavaScript.
 const beats = [

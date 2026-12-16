@@ -21,7 +21,7 @@ for (const phrase of landing.phrases) {
 document.querySelector('#demo-button').textContent = landing.demoButton;
 const contact = document.querySelector('#contact-link');
 contact.textContent = landing.contactButton;
-contact.href = `mailto:${landing.contactEmail}`;
+contact.href = landing.contactHref;
 
 function _coloredMessages() {
   let index = 0;

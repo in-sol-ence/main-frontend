@@ -44,9 +44,6 @@ function _boot(root){
   reducedQuery.addEventListener('change', () => location.reload());
 
   const beats = [...root.querySelectorAll('.journey-beat')];
-  const stepsEl = root.querySelector('.journey-steps');
-  stepsEl.innerHTML = MAIN.map(d => `<li><i aria-hidden="true"></i>${d.name}</li>`).join('');
-  const stepLis = [...stepsEl.children];
   const meterFill = root.querySelector('.journey-fill');
   const meterVal = root.querySelector('.journey-meter strong');
 
@@ -73,12 +70,12 @@ function _boot(root){
     if (started || !entries.some(e => e.isIntersecting)) return;
     started = true; io.disconnect();
     import('./vendor/three/three.module.min.js')
-      .then(THREE => _scene(THREE, root, { reduced, stepLis, meterFill, meterVal, getTarget:() => target }))
+      .then(THREE => _scene(THREE, root, { reduced, meterFill, meterVal, getTarget:() => target }))
       .catch(() => root.classList.add('is-failed'));
   }, { rootMargin:'300px 0px' }).observe(root);
 }
 
-function _scene(THREE, root, { reduced, stepLis, meterFill, meterVal, getTarget }){
+function _scene(THREE, root, { reduced, meterFill, meterVal, getTarget }){
   const canvas = root.querySelector('.journey-canvas');
   const labelsEl = root.querySelector('.journey-labels');
   let renderer;
@@ -290,7 +287,6 @@ function _scene(THREE, root, { reduced, stepLis, meterFill, meterVal, getTarget 
     routeMat.uniforms.uShow.value = ss(.26, .34, p);
     routeMat.uniforms.uProg.value = p < T.travA ? 0 : Math.min(1, _arcOf(travelU) + .01);
     branches.forEach(mat => { mat.uniforms.uShow.value = ss(.06, .24, p); });
-    stepLis.forEach((li, i) => { li.className = i < activeIdx || ending > .5 ? 'is-done' : i === activeIdx ? 'is-now' : ''; });
     MAIN.forEach((d, i) => {
       const n = nodes.get(d.id);
       const local = (p - reachAt[i]) / ((T.travB - T.travA) / (MAIN.length - 1));

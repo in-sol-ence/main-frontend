@@ -12,7 +12,12 @@ const {document} = parseHTML(`<!doctype html><html><body><main id="main"></main>
 const root = document.getElementById('site-footer');
 renderFooter(root);
 const hrefs = [...root.querySelectorAll('.sf-cols a')].map(a => [a.textContent, a.getAttribute('href')]);
-assert.deepEqual(hrefs, [['How it works', '#curriculum'], ['Why', '#why'], ['Contact', 'mailto:sol.mahajan@utexas.edu']]);
+assert.deepEqual(hrefs, [['How it works', '#curriculum'], ['Why', '#why']]);
+const contact = root.querySelector('.sf-cols button[data-cta]');
+assert.equal(contact.textContent, 'Contact');
+assert.equal(contact.dataset.source, 'site:footer-contact', 'Footer Contact opens the popup, tagged with its source.');
+assert.equal(contact.dataset.variant, 'contact');
+assert.ok(!root.innerHTML.includes('mailto:'), 'No email address is rendered in the footer.');
 assert.equal(root.querySelector('.sf-legal').textContent, '© 2026 Skatebored · Austin, TX');
 const svg = root.querySelector('.sf-wordmark svg');
 assert.equal(svg.getAttribute('viewBox'), '0 0 770 227', 'The wordmark uses the page brand-lockup proportions.');

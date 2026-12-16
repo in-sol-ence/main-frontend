@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, existsSync} from 'node:fs';
 import {parseHTML} from 'linkedom';
-import {cta, journey, learningStrip, questionVisuals} from '../../copy/landing.js';
+import {waitlist, journey, learningStrip, questionVisuals} from '../../copy/landing.js';
 import {descriptionLines} from '../../copy/hero.js';
 
 const site = new URL('../../dist/site/', import.meta.url);
@@ -23,11 +23,35 @@ test('in-page links only point at sections that exist', () => {
   }
 });
 
-test('every call to action uses the copy and there is no demo link left', () => {
+test('every call to action is a popup button that uses the copy, and there is no demo link left', () => {
   const ctas = [...document.querySelectorAll('[data-cta]')];
-  assert.ok(ctas.length >= 6, 'header, menu, hero and four question panels');
-  for (const a of ctas) { assert.equal(a.getAttribute('href'), cta.href); assert.equal(a.textContent.trim(), cta.label); }
+  assert.deepEqual(ctas.map(b => b.dataset.source), ['site:menu', 'site:header', 'site:hero',
+    'site:panel-chatgpt', 'site:panel-study', 'site:panel-method', 'site:panel-course']);
+  for (const b of ctas) {
+    assert.equal(b.tagName, 'BUTTON'); assert.equal(b.getAttribute('type'), 'button');
+    assert.equal(b.getAttribute('aria-haspopup'), 'dialog'); assert.equal(b.textContent.trim(), waitlist.cta);
+  }
   assert.ok(!/Try (a lesson|the demo)/.test(html));
+});
+
+test('the journey has no numbered concept row under the graphic', () => {
+  assert.equal(document.querySelector('.journey-steps'), null);
+  for (const file of ['journey.js', 'journey.css']) assert.ok(!readFileSync(new URL(file, site), 'utf8').includes('journey-steps'), file);
+});
+
+test('the glass header has a solid fallback, a frosted layer and Chromium-only refraction', () => {
+  const css = readFileSync(new URL('styles.css', site), 'utf8');
+  const app = readFileSync(new URL('app.js', site), 'utf8');
+  assert.ok(document.querySelector('svg.svg-defs filter#glass-refract feDisplacementMap'), 'refraction filter is inline');
+  assert.match(css, /@supports \(\(-webkit-backdrop-filter:blur\(1px\)\) or \(backdrop-filter:blur\(1px\)\)\)\{\s*\.header\.scrolled\{[^}]*-webkit-backdrop-filter:blur\(18px\) saturate\(180%\);backdrop-filter:blur/);
+  assert.match(css, /html\.glass-refract \.header\.scrolled\{backdrop-filter:url\(#glass-refract\)/);
+  assert.match(css, /@media\(prefers-reduced-transparency:reduce\)\{[^}]*backdrop-filter:none/);
+  assert.match(app, /brand === 'Chromium'/, 'refraction is gated to Chromium');
+  for (const file of ['styles.css', 'footer.css']) {
+    const text = readFileSync(new URL(file, site), 'utf8');
+    for (const rule of text.matchAll(/(?:^|\})\s*([^{}@]*(?:\bbody\b|#site-footer)[^{}]*)\{([^}]*)\}/g))
+      assert.ok(!/(?:^|;)\s*(transform|filter|contain|will-change)\s*:/.test(rule[2]), `${file}: ${rule[1].trim()} must stay free of transform/filter/contain/will-change`);
+  }
 });
 
 test('the footer slot and its head tags match the footer contract', () => {

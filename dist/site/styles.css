@@ -331,3 +331,99 @@ h2 span{display:inline-block;margin-top:.08em;font-family:var(--italic);font-sty
   .qv-picks{padding-left:10px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Glass header. Ported from three sources (credits in HANDOVER.md): the shadcn/ui site header's frosted pattern
+   (translucent background only where backdrop-filter is supported, hairline border), Cult UI's DistortedGlass
+   (an SVG feDisplacementMap filter for a glass header edge) and the "liquid glass" rim (inset highlight + gradient
+   rim). Layers: 1) solid fallback; 2) frosted blur + saturate (Safari, Firefox, Chromium); 3) Chromium only, edge
+   refraction via backdrop-filter:url(#glass-refract), whose displacement map app.js sizes to the bar.
+   Over the dark question panel (.on-dark, set by app.js) the same glass turns smoked. */
+.header.scrolled{
+  --glass-fallback:rgba(255,255,255,.95);--glass-top:rgba(255,255,255,.76);--glass-bottom:rgba(255,255,255,.6);
+  --glass-edge:rgba(31,26,23,.09);--glass-shine:rgba(255,255,255,.95);--glass-rim:rgba(255,255,255,.75);
+  background:var(--glass-fallback);border-color:var(--glass-edge);
+  box-shadow:inset 0 1px 0 var(--glass-shine),inset 0 -1px 0 rgba(31,26,23,.03),0 1px 2px rgba(31,26,23,.04),0 14px 34px -20px rgba(31,26,23,.32);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  transition:background-color .25s ease,border-color .25s ease,box-shadow .25s ease,color .25s ease}
+.header.scrolled::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(180deg,var(--glass-rim),transparent 42%,transparent 70%,rgba(255,255,255,.28));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.header.scrolled.on-dark{
+  --glass-fallback:rgba(36,31,28,.96);--glass-top:rgba(44,38,34,.58);--glass-bottom:rgba(31,26,23,.48);
+  --glass-edge:rgba(255,255,255,.1);--glass-shine:rgba(255,255,255,.14);--glass-rim:rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 var(--glass-shine),0 14px 34px -20px rgba(0,0,0,.6)}
+.header.scrolled.on-dark .brand{color:#faf8f5}
+.header.scrolled.on-dark nav{color:rgba(250,248,245,.74)}
+.header.scrolled.on-dark nav>a:not(.button):hover{color:#fff}
+.header.scrolled.on-dark .menu-button{color:#faf8f5}
+.brand,.header nav,.menu-button{transition:color .25s ease}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .header.scrolled{background:linear-gradient(180deg,var(--glass-top),var(--glass-bottom));
+    -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}
+  html.glass-refract .header.scrolled{backdrop-filter:url(#glass-refract) blur(12px) saturate(180%)}
+}
+@media(prefers-reduced-transparency:reduce){
+  .header.scrolled,html.glass-refract .header.scrolled{background:var(--glass-fallback);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media(max-width:760px){
+  /* The mobile menu drops out of the glass bar; keep it opaque so the links stay crisp. */
+  .header.scrolled.on-dark.menu-open nav{color:var(--ink-soft)}
+}
+
+/* Waitlist popup (one <dialog>, opened by every [data-cta]; waitlist.js). */
+html:has(dialog.wl[open]){overflow:hidden}
+.wl{--wl-ease:cubic-bezier(.23,1,.32,1);width:min(520px,calc(100% - 32px));max-width:none;max-height:calc(100svh - 32px);margin:auto;padding:0;border:0;
+  border-radius:22px;background:transparent;color:var(--ink);overflow:visible;opacity:1;transform:none;
+  transition:opacity .22s var(--wl-ease),transform .22s var(--wl-ease),overlay .22s allow-discrete,display .22s allow-discrete}
+.wl:not([open]){opacity:0;transform:translateY(8px) scale(.98);transition-duration:.15s}
+@starting-style{.wl[open]{opacity:0;transform:translateY(8px) scale(.98)}}
+.wl::backdrop{background:rgba(31,26,23,.38);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:1;
+  transition:opacity .22s ease,overlay .22s allow-discrete,display .22s allow-discrete}
+.wl:not([open])::backdrop{opacity:0}
+@starting-style{.wl[open]::backdrop{opacity:0}}
+.wl-card{position:relative;max-height:calc(100svh - 32px);overflow:auto;overscroll-behavior:contain;padding:36px 36px 32px;border:1px solid var(--line);
+  border-radius:22px;background:var(--surface);box-shadow:inset 0 1px 0 #fff,0 32px 80px -32px rgba(31,26,23,.5),0 8px 24px -16px rgba(31,26,23,.22)}
+.wl-close{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:none;color:var(--muted);
+  transition:background-color .15s ease,color .15s ease}
+.wl-close svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+@media(hover:hover) and (pointer:fine){.wl-close:hover{background:var(--surface-2);color:var(--ink)}}
+.wl-title{margin:0 44px 10px 0;font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.15;letter-spacing:-.03em;color:var(--ink)}
+.wl-title:focus{outline:none}
+.wl-intro{margin:0 0 26px;max-width:36em;font-size:15.5px;line-height:1.55;color:var(--ink-soft)}
+.wl-form{display:grid;gap:16px}
+.wl-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.wl-field{display:grid;gap:7px;min-width:0}
+.wl-field label{font-size:14px;font-weight:550;color:var(--ink)}
+.wl-opt{font-weight:400;color:var(--muted)}
+.wl-field input,.wl-field textarea{width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--line-strong);border-radius:12px;background:var(--bg);
+  font-size:16px;line-height:1.4;color:var(--ink);-webkit-appearance:none;appearance:none;transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease}
+.wl-field textarea{min-height:92px;resize:vertical;font-family:inherit}
+.wl-field ::placeholder{color:#9b928a;opacity:1}
+.wl-field input:focus,.wl-field textarea:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px rgba(200,77,24,.14)}
+.wl-field input[aria-invalid="true"]{border-color:#b3261e;box-shadow:0 0 0 4px rgba(179,38,30,.1)}
+.wl-hp{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.wl-status{margin:-2px 0 0;font-size:14px;line-height:1.45;color:var(--ink-soft)}
+.wl-status:empty{display:none}
+.wl-status.is-error{color:#b3261e}
+.wl-submit{width:100%;min-height:52px;margin-top:4px;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .16s ease-out}
+.wl-submit:active{transform:scale(.98)}
+.wl-submit:disabled{cursor:progress}
+.wl-spinner{display:none;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:wl-spin .6s linear infinite}
+.wl[data-state="submitting"] .wl-spinner{display:inline-block}
+@keyframes wl-spin{to{transform:rotate(360deg)}}
+.wl-check{display:grid;place-items:center;width:48px;height:48px;margin-bottom:22px;border-radius:50%;background:var(--accent-tint);color:var(--accent)}
+.wl-check svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.wl-done .wl-intro{margin-bottom:28px}
+.wl-done-button{min-width:120px}
+.button.is-joined{background:var(--surface);color:var(--ink);border-color:var(--line-strong)}
+.button.is-joined:hover{border-color:var(--ink);box-shadow:none;background:var(--surface)}
+@media(max-width:560px){
+  .wl{width:100%;max-height:92svh;margin:auto 0 0;border-radius:22px 22px 0 0}
+  .wl:not([open]){transform:translateY(24px)}
+  @starting-style{.wl[open]{transform:translateY(24px)}}
+  .wl-card{max-height:92svh;padding:28px 22px calc(24px + env(safe-area-inset-bottom));border-bottom:0;border-radius:22px 22px 0 0}
+  .wl-title{font-size:26px}
+  .wl-intro{font-size:15px;margin-bottom:22px}
+  .wl-row{grid-template-columns:1fr}
+}

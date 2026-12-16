@@ -5,10 +5,10 @@
 // the sequence carries on from where it stopped on the next pull. To use the Gemini art, replace these paths.
 export const COLLAGES = Array.from({length: 16}, (_, i) => `assets/footer/collage-${String(i + 1).padStart(2, '0')}.webp`);
 
-export const CONTACT_EMAIL = 'sol.mahajan@utexas.edu';
 export const LINK_COLUMNS = [
   {title: 'Product', links: [{label: 'How it works', href: '#curriculum'}, {label: 'Why', href: '#why'}]},
-  {title: 'Company', links: [{label: 'Contact', href: `mailto:${CONTACT_EMAIL}`}]},
+  // Contact opens the waitlist popup's contact variant (waitlist.js); no address is ever on the page.
+  {title: 'Company', links: [{label: 'Contact', cta: 'site:footer-contact', variant: 'contact'}]},
 ];
 export const LEGAL_LINE = '© 2026 Skatebored · Austin, TX';
 
@@ -118,7 +118,9 @@ export function footerMarkup(collages = COLLAGES) {
   const cols = LINK_COLUMNS.map(col => `
         <div class="sf-col">
           <p class="sf-heading">${_escapeHtml(col.title)}</p>
-          <ul>${col.links.map(l => `<li><a href="${_escapeHtml(l.href)}">${_escapeHtml(l.label)}</a></li>`).join('')}</ul>
+          <ul>${col.links.map(l => `<li>${l.cta
+            ? `<button type="button" class="sf-link" data-cta data-source="${_escapeHtml(l.cta)}" data-variant="${_escapeHtml(l.variant || 'waitlist')}" aria-haspopup="dialog">${_escapeHtml(l.label)}</button>`
+            : `<a href="${_escapeHtml(l.href)}">${_escapeHtml(l.label)}</a>`}</li>`).join('')}</ul>
         </div>`).join('');
   const imgs = collages.map((src, i) =>
     `<img data-src="${_escapeHtml(src)}" data-index="${i}" alt="" width="2400" height="400" decoding="async"${i ? '' : ' class="is-on"'}>`).join('');

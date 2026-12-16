@@ -1,10 +1,40 @@
 // Landing page copy. After editing, run `npm run build`.
 
-// Primary call to action, used in the header, hero and question panels.
-// Swap href for the waitlist URL when there is one.
-export const cta = {
-  label: 'Get early access',
-  href: 'mailto:sol.mahajan@utexas.edu?subject=Skatebored%20early%20access',
+// The waitlist popup. Every "Get early access" button opens it; the footer's Contact link opens the contact
+// variant. Submissions go to /api/waitlist (api/waitlist.js), which emails the team. No address is ever on the page.
+export const waitlist = {
+  cta: 'Get early access',
+  joinedCta: 'You’re on the list',
+  title: 'Get early access',
+  intro: 'We’re opening Skatebored to a small group of students first. Leave your email and we’ll write when there’s a place for you.',
+  contactTitle: 'Get in touch',
+  contactIntro: 'Questions, ideas, or want to help us test? Send a note and we’ll reply by email.',
+  labels: {name: 'Name', email: 'Email', studying: 'What are you studying?', note: 'Anything else?'},
+  optional: 'optional',
+  placeholders: {name: 'Your name', email: 'you@school.edu', studying: 'Linear algebra, organic chemistry…', note: 'A class you’re stuck on, a question, an idea'},
+  submit: 'Join the waitlist',
+  contactSubmit: 'Send message',
+  submitting: 'Sending…',
+  successTitle: 'You’re on the list.',
+  success: 'We’ll be in touch.',
+  contactSuccessTitle: 'Message sent.',
+  contactSuccess: 'We’ll reply to you by email.',
+  done: 'Done',
+  invalidEmail: 'Enter an email address like name@school.edu.',
+  networkError: 'We couldn’t reach the waitlist. Check your connection and try again.',
+  close: 'Close',
+}
+
+// What the server (api/waitlist.js) answers when a submission can't go through. Shown in the popup.
+export const waitlistErrors = {
+  method: 'Method not allowed.',
+  origin: 'This request has to come from the Skatebored site.',
+  tooLarge: 'That message is too long. Please shorten it and try again.',
+  badJson: 'Invalid request.',
+  email: 'Enter an email address like name@school.edu.',
+  tooLong: 'The {field} field is too long.',
+  unavailable: 'The waitlist isn’t available right now. Please try again later.',
+  failed: 'Something went wrong on our side. Please try again in a minute.',
 }
 
 // The scroll-driven route through a linear algebra course (#curriculum).
@@ -73,7 +103,7 @@ export const landing = {
   ],
   demoButton: 'Demo',
   contactButton: 'Contact us',
-  contactEmail: 'sol.mahajan@utexas.edu',
+  contactHref: 'site/#contact',
 }
 
 // Product vignettes beside the four question panels (#institutions). Illustrative content from a linear algebra

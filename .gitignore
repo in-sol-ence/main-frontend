@@ -1,2 +1,6 @@
 node_modules/
 .pi/
+.env
+.env.local
+.env.*.local
+.vercel

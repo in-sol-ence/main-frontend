@@ -3,7 +3,8 @@
 All wording a visitor reads in the demo lives here. Edit the text between the
 quotes, then run `npm run build` to publish it into `dist/`.
 
-- `landing.js`: for the production site (`dist/site/`): the `cta` (Get early access label and link),
+- `landing.js`: for the production site (`dist/site/`): the `waitlist` popup (button label, titles, field labels,
+  placeholders, success and error lines) and `waitlistErrors` (what api/waitlist.js answers),
   the `learningStrip` under the hero (criteria and result), the `journey` narration for the #curriculum route
   section, and the three `problemCards`.
   `landing` still holds the typed phrases of the legacy `dist/index.html` page.
