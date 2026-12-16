@@ -237,7 +237,7 @@ h2 span{display:inline-block;margin-top:.08em;font-family:var(--italic);font-sty
 .ranking-quality strong{color:var(--rust)}
 .ranking-popularity{opacity:0}
 .sorting-agent{position:absolute;left:0;top:0;z-index:100;opacity:0;pointer-events:none;transform-origin:0 0}
-.sorting-pointer{position:absolute;left:-3px;top:-2px;width:26px;height:30px;overflow:visible;filter:drop-shadow(0 2px 2px rgba(31,26,23,.3))}
+.sorting-pointer{position:absolute;left:-3px;top:-2px;width:22px;height:26px;overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(31,26,23,.28)) drop-shadow(0 4px 8px rgba(31,26,23,.14))}
 .hero-story[data-motion=reduced] .sorting-agent,.hero-story[data-motion=reduced] .sorting-bubble,.hero-story[data-motion=reduced] .hero-search,.hero-story[data-motion=reduced] .resource-folder{display:none}
 .sorting-bubble{position:absolute;left:385px;top:260px;z-index:100;width:280px;min-height:80px;padding:17px 14px 18px;border:1px solid var(--line);border-radius:34px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 18px 36px -20px rgba(31,26,23,.28);opacity:0;pointer-events:none}
 .sorting-bubble::before{content:none}
