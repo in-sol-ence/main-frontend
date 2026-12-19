@@ -5,10 +5,20 @@
 // the sequence carries on from where it stopped on the next pull. To use the Gemini art, replace these paths.
 export const COLLAGES = Array.from({length: 16}, (_, i) => `assets/footer/collage-${String(i + 1).padStart(2, '0')}.webp`);
 
+// "Explain this page with ChatGPT": a prompt deep link. The static href uses the production URL; initFooter swaps in
+// the current page (its canonical URL if there is one, else origin + path; never the query or hash).
+export const PRODUCTION_URL = 'https://main-frontend-topaz.vercel.app/';
+export const CHATGPT_LINK = {
+  label: 'Explain this page with ChatGPT',
+  ariaLabel: 'Explain this page with ChatGPT (opens in a new tab)',
+  prompt: 'Explain this page to me in plain English: {url}',
+  base: 'https://chatgpt.com/?q=',
+};
+
 export const LINK_COLUMNS = [
   {title: 'Product', links: [{label: 'How it works', href: '#curriculum'}, {label: 'Why', href: '#why'}]},
   // Contact opens the waitlist popup's contact variant (waitlist.js); no address is ever on the page.
-  {title: 'Company', links: [{label: 'Contact', cta: 'site:footer-contact', variant: 'contact'}]},
+  {title: 'Company', links: [{label: 'Contact', cta: 'site:footer-contact', variant: 'contact'}, {label: CHATGPT_LINK.label, chatgpt: true}]},
 ];
 export const LEGAL_LINE = '© 2026 Skatebored · Austin, TX';
 
@@ -111,6 +121,25 @@ export function createMomentumDetector({gap = 60, run = 3, ratio = 0.75} = {}) {
   };
 }
 
+/** A page URL without its query or hash; null if it cannot be parsed. */
+export function _cleanPageUrl(url, base) {
+  try { const u = new URL(url, base); u.search = ''; u.hash = ''; return u.href; } catch { return null; }
+}
+
+/** The page URL to explain: the canonical link if present, otherwise origin + pathname. */
+export function _explainPageUrl(doc, loc) {
+  const canonical = doc?.querySelector?.('link[rel="canonical"][href]')?.getAttribute('href');
+  return (canonical && _cleanPageUrl(canonical, loc.href)) || loc.origin + loc.pathname;
+}
+
+/** ChatGPT deep link with the explain-this-page prompt prefilled. */
+export function chatgptExplainUrl(pageUrl, link = CHATGPT_LINK) {
+  return link.base + encodeURIComponent(link.prompt.replace('{url}', _cleanPageUrl(pageUrl) || pageUrl));
+}
+
+// Generic four-point sparkle (not a brand mark).
+const _SPARKLE = '<svg class="sf-sparkle" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0c.4 3.9 2.1 5.6 6 6-3.9.4-5.6 2.1-6 6-.4-3.9-2.1-5.6-6-6 3.9-.4 5.6-2.1 6-6Zm5 10c.2 1.8 1 2.6 2.8 2.8-1.8.2-2.6 1-2.8 2.8-.2-1.8-1-2.6-2.8-2.8 1.8-.2 2.6-1 2.8-2.8Z"/></svg>';
+
 const _escapeHtml = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
 /** Footer inner markup. Collage <img>s carry data-src and are loaded lazily; only `.is-on` is visible. */
@@ -120,7 +149,9 @@ export function footerMarkup(collages = COLLAGES) {
           <p class="sf-heading">${_escapeHtml(col.title)}</p>
           <ul>${col.links.map(l => `<li>${l.cta
             ? `<button type="button" class="sf-link" data-cta data-source="${_escapeHtml(l.cta)}" data-variant="${_escapeHtml(l.variant || 'waitlist')}" aria-haspopup="dialog">${_escapeHtml(l.label)}</button>`
-            : `<a href="${_escapeHtml(l.href)}">${_escapeHtml(l.label)}</a>`}</li>`).join('')}</ul>
+            : l.chatgpt
+              ? `<a class="sf-ask" data-chatgpt href="${_escapeHtml(chatgptExplainUrl(PRODUCTION_URL))}" target="_blank" rel="noopener noreferrer" aria-label="${_escapeHtml(CHATGPT_LINK.ariaLabel)}">${_SPARKLE}${_escapeHtml(l.label)}</a>`
+              : `<a href="${_escapeHtml(l.href)}">${_escapeHtml(l.label)}</a>`}</li>`).join('')}</ul>
         </div>`).join('');
   const imgs = collages.map((src, i) =>
     `<img data-src="${_escapeHtml(src)}" data-index="${i}" alt="" width="2400" height="400" decoding="async"${i ? '' : ' class="is-on"'}>`).join('');
@@ -457,6 +488,8 @@ export function initFooter(win = window) {
   if (!root || root.dataset.ready) return win.__smoothScroll || null;
   renderFooter(root);
   root.dataset.ready = 'true';
+  const ask = root.querySelector('a[data-chatgpt]');
+  if (ask) ask.href = chatgptExplainUrl(_explainPageUrl(doc, win.location));
   const band = _createBand(root, new URL('.', import.meta.url));
   band.show(0);
   let near = false;

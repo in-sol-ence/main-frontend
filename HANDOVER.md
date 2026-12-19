@@ -1,5 +1,37 @@
 # Skatebored frontend handover
 
+## Bottom-of-screen glitch fixed; footer “Explain this page with ChatGPT” link (2026-12-18, Chris's fifth review)
+
+**Glitch (“scroll all the way down and back up quickly, there's a glitchy thing at the bottom”).** Root cause: in
+pull mode the collage band is `position:fixed` at the viewport bottom. `footer.js` `updateBand()` hides it with
+`visibility:hidden` once the page end leaves the viewport, but leaves its last transform (~380 px, i.e. the 20 px
+sliver plus parallax) in place. `footer.css` gave the active strip `.sf-band img.is-on { visibility: visible }`, and a
+child with `visibility:visible` overrides a hidden parent. So after the first visit to the end, the current collage kept
+painting a ~15–20 px slice at the bottom of the viewport, above the page (the band is a positioned `z-index:0`
+layer), for the rest of the visit. It shows most over the dark sections. The JS state was always right: band
+`hidden`, sliver below the viewport. Fix: `.sf-band img.is-on { visibility: inherit }` (one word). The active strip
+now follows the band. In static mode (touch, reduced motion) the band is visible, so it still shows. Regression test
+in `tests/landing/footer.test.mjs` parses `footer.css`: no rule inside the band may force `visibility:visible`, and the
+active strip must inherit. Evidence (Playwright, `/home/claude/notes/tools/glitch5.py`, logs and frames in
+`/home/claude/notes/shots5/{before,after}/<scenario>/`, strips `/home/claude/notes/shots5/strip_*_before_after.jpg`):
+frames where the active strip was visible while the band was hidden: before A 77/122, A2 106/115, B 231/501,
+C 101/101, D 165/165; after 0 in every scenario. Pull, hold and spring are unchanged (`/home/claude/notes/shots5/pull-hold-log.json`:
+hold 799 ms after the last wheel event, open height 290, 7 and 14 strips cycled, upward release 56 ms). Reduced
+motion and touch keep the static band visible.
+
+**ChatGPT prompt deep link (footer, Company column; the hero is unchanged).** `footer.js` `CHATGPT_LINK` (label,
+aria-label “… (opens in a new tab)”, prompt `Explain this page to me in plain English: {url}`) and `PRODUCTION_URL`
+(`https://main-frontend-topaz.vercel.app/`). The link is
+`https://chatgpt.com/?q=` + `encodeURIComponent(prompt)` (`chatgptExplainUrl`), with `target=_blank`,
+`rel="noopener noreferrer"` and a generic four-point sparkle (`aria-hidden`; not the OpenAI logo). The rendered href uses
+`PRODUCTION_URL`. `initFooter` then swaps in the current page via `_explainPageUrl`: the canonical
+`<link>` if there is one (there isn't today), otherwise `origin + pathname`, with the query and hash always stripped. The footer has no `copy/` sync (it is JS-rendered), so the wording lives at the
+top of `footer.js` next to `LINK_COLUMNS`. Same 15 px weight as the other footer links. Short links are `nowrap`, so
+at 390 px only this label wraps, with the sparkle on its first line. Screenshots: `/home/claude/notes/shots5/footer_chatgpt_{1440,390}.png`.
+
+**Verification:** `npm run build`; `npm test` 52/52; `npm run test:landing` 29/29; `node --check dist/site/footer.js`;
+`git diff --check`; no horizontal overflow at 390; clicking the link opens a new tab at the expected URL.
+
 ## Waitlist popup, glass header, journey step row removed (2026-12-15, Chris's fourth review)
 
 Supersedes the CTA notes below (no more mailto anywhere) and the header background notes.

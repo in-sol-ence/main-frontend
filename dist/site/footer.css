@@ -60,6 +60,10 @@
 }
 .sf-col a:focus-visible, .sf-col .sf-link:focus-visible, .sf-wordmark:focus-visible { outline: 2px solid var(--sf-accent); outline-offset: 4px; border-radius: 2px; }
 .sf-legal { margin: 0; font-size: 13px; color: var(--sf-soft); }
+/* Short links stay on one line; on narrow screens only the longer ChatGPT label wraps, sparkle on its first line. */
+.sf-col a:not(.sf-ask), .sf-col .sf-link { white-space: nowrap; }
+.sf-col .sf-ask { display: inline-flex; align-items: flex-start; gap: 6px; }
+.sf-sparkle { width: 12px; height: 12px; flex: none; margin-top: 0.3em; color: var(--sf-accent); }
 
 .sf-wordmark { display: block; margin-top: clamp(28px, 5vw, 64px); color: var(--sf-accent); }
 .sf-wordmark svg { display: block; width: 100%; height: auto; aspect-ratio: 770 / 227; }
@@ -81,9 +85,11 @@
   object-fit: cover;
   max-width: none;
 }
-/* Every strip stays laid out and decoded; a cut only flips visibility, so it costs no layout and never flashes. */
+/* Every strip stays laid out and decoded; a cut only flips visibility, so it costs no layout and never flashes.
+   The active strip inherits (never forces `visible`): footer.js hides the fixed band with visibility once the page end
+   leaves the viewport, and a forced-visible child would keep painting at the bottom of the screen. */
 .sf-band img { visibility: hidden; }
-.sf-band img.is-on { visibility: visible; }
+.sf-band img.is-on { visibility: inherit; }
 
 /* Pull mode (fine pointer, motion allowed): band is fixed behind the page end; only a sliver shows at rest. */
 .site-footer--pull .sf-sliver { display: block; height: var(--sf-sliver); }

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
-import {statSync} from 'node:fs';
+import {readFileSync, statSync} from 'node:fs';
 import {parseHTML} from 'linkedom';
 import {
   COLLAGES, MAX_PULL, SPRING, SCROLL_RATE, CYCLE_MS, REVEAL_PULL, HOLD_MS, OPEN_PULL, OPEN_RATE, _pullTarget, renderFooter, collageForPull, _frameIndexAt, rubberBand,
   rubberBandInverse, dampTo, simulateSpring, createMomentumDetector, wheelPixels,
+  CHATGPT_LINK, PRODUCTION_URL, chatgptExplainUrl, _explainPageUrl, _cleanPageUrl,
 } from '../../dist/site/footer.js';
 
 // Render into the page's footer slot.
@@ -11,7 +12,7 @@ const {document} = parseHTML(`<!doctype html><html><body><main id="main"></main>
   <footer id="site-footer" class="site-footer" aria-label="Site footer"></footer></body></html>`);
 const root = document.getElementById('site-footer');
 renderFooter(root);
-const hrefs = [...root.querySelectorAll('.sf-cols a')].map(a => [a.textContent, a.getAttribute('href')]);
+const hrefs = [...root.querySelectorAll('.sf-cols a:not([data-chatgpt])')].map(a => [a.textContent, a.getAttribute('href')]);
 assert.deepEqual(hrefs, [['How it works', '#curriculum'], ['Why', '#why']]);
 const contact = root.querySelector('.sf-cols button[data-cta]');
 assert.equal(contact.textContent, 'Contact');
@@ -19,6 +20,37 @@ assert.equal(contact.dataset.source, 'site:footer-contact', 'Footer Contact open
 assert.equal(contact.dataset.variant, 'contact');
 assert.ok(!root.innerHTML.includes('mailto:'), 'No email address is rendered in the footer.');
 assert.equal(root.querySelector('.sf-legal').textContent, '© 2026 Skatebored · Austin, TX');
+// "Explain this page with ChatGPT": a prompt deep link in the Company column, styled like the other footer links.
+{
+  const ask = root.querySelector('.sf-cols a[data-chatgpt]');
+  assert.ok(ask, 'The footer has the ChatGPT link.');
+  assert.equal(ask.closest('.sf-col').querySelector('.sf-heading').textContent, 'Company');
+  assert.equal(ask.textContent, CHATGPT_LINK.label);
+  assert.equal(ask.getAttribute('target'), '_blank');
+  assert.equal(ask.getAttribute('rel'), 'noopener noreferrer');
+  assert.match(ask.getAttribute('aria-label'), /opens in a new tab/i);
+  assert.equal(ask.querySelector('svg').getAttribute('aria-hidden'), 'true', 'The sparkle is decorative.');
+  assert.ok(!ask.classList.contains('button'), 'A plain footer link, not a button.');
+  const prompt = u => `Explain this page to me in plain English: ${u}`;
+  assert.equal(ask.getAttribute('href'), 'https://chatgpt.com/?q=' + encodeURIComponent(prompt(PRODUCTION_URL)), 'Static href uses the production URL.');
+  // Encoding: spaces, colons and slashes are percent-encoded; decoding gives back the exact prompt.
+  const url = chatgptExplainUrl('https://example.com/a b/?x=1&y=2#top');
+  assert.ok(url.startsWith('https://chatgpt.com/?q='));
+  const q = url.slice('https://chatgpt.com/?q='.length);
+  assert.ok(!/[ :/?#&]/.test(q), `Prompt is fully encoded: ${q}`);
+  assert.equal(decodeURIComponent(q), prompt('https://example.com/a%20b/'), 'Query and hash are dropped.');
+  assert.equal(new URL(url).searchParams.get('q'), prompt('https://example.com/a%20b/'));
+  // Page URL: canonical if present, else origin + pathname; never the query or hash.
+  const loc = {href: 'https://preview.example.app/site/?utm=1#why', origin: 'https://preview.example.app', pathname: '/site/'};
+  const bare = parseHTML('<!doctype html><html><head></head><body></body></html>').document;
+  assert.equal(_explainPageUrl(bare, loc), 'https://preview.example.app/site/');
+  const canon = parseHTML('<!doctype html><html><head><link rel="canonical" href="https://skatebored.example/?ref=x#y"></head><body></body></html>').document;
+  assert.equal(_explainPageUrl(canon, loc), 'https://skatebored.example/');
+  const rel = parseHTML('<!doctype html><html><head><link rel="canonical" href="/learn"></head><body></body></html>').document;
+  assert.equal(_explainPageUrl(rel, loc), 'https://preview.example.app/learn', 'A relative canonical resolves against the page.');
+  for (const u of [_explainPageUrl(bare, loc), _explainPageUrl(canon, loc)]) assert.ok(!/[?#]/.test(u));
+  assert.equal(_cleanPageUrl('not a url'), null);
+}
 const svg = root.querySelector('.sf-wordmark svg');
 assert.equal(svg.getAttribute('viewBox'), '0 0 770 227', 'The wordmark uses the page brand-lockup proportions.');
 assert.equal(svg.querySelector('use').getAttribute('href'), '#brand-lockup');
@@ -40,6 +72,21 @@ for (const src of COLLAGES) {
   totalBytes += size;
 }
 assert.ok(totalBytes <= 1_200_000, `All strips together are ${totalBytes} bytes (budget 1.2 MB).`);
+
+// Regression (bottom-of-screen glitch, 2026-12-18): footer.js hides the fixed pull band with `visibility:hidden` once the
+// page end leaves the viewport, but leaves its last transform in place. A descendant with `visibility:visible` overrides
+// a hidden parent, so the active strip kept painting a ~20px slice at the bottom of the viewport over the page.
+// The active strip must follow the band's visibility, and nothing inside the band may force itself visible.
+{
+  const css = readFileSync(new URL('../../dist/site/footer.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => [sel.trim(), body]);
+  const bandRules = rules.filter(([sel]) => sel.split(',').some(s => /\.sf-band\b.*\s/.test(s.trim()) || /\.sf-band__inner/.test(s)));
+  for (const [sel, body] of bandRules) {
+    assert.ok(!/visibility\s*:\s*visible/.test(body), `"${sel}" forces visibility:visible inside the band, so it shows while the band is hidden.`);
+  }
+  const on = rules.find(([sel]) => sel === '.sf-band img.is-on');
+  assert.ok(on && /visibility\s*:\s*inherit/.test(on[1]), 'The active strip inherits the band visibility.');
+}
 
 // Timed cycling while a pull is held: a hard cut every ~175ms (~5.7 strips/s), wrapping, resuming from any index.
 assert.ok(CYCLE_MS >= 165 && CYCLE_MS <= 190, `Cut interval ${CYCLE_MS}ms matches the ~170-185ms reference.`);
